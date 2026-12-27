@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاسبه‌گر خمیر پیتزا | استاندارد اروپایی</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vazirmatn Font for crisp Persian typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F7F3EB',
+                            200: '#EDE6D8',
+                            300: '#DED4C1',
+                        },
+                        charcoal: {
+                            700: '#3D3B38',
+                            800: '#2A2825',
+                            900: '#1A1917',
+                        },
+                        tomato: {
+                            50: '#FDF3F0',
+                            100: '#FCE3DC',
+                            500: '#D94E28',
+                            600: '#C23D1A',
+                            700: '#9E3013',
+                        },
+                        olive: {
+                            500: '#6B7A46',
+                            100: '#EFF2E6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #EDE6D8;
+            border-radius: 9999px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #D94E28;
+            cursor: pointer;
+            border: 3px solid #FDFBF7;
+            box-shadow: 0 2px 6px rgba(217, 78, 40, 0.35);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #C23D1A;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #D94E28;
+            cursor: pointer;
+            border: 3px solid #FDFBF7;
+            box-shadow: 0 2px 6px rgba(217, 78, 40, 0.35);
+            transition: transform 0.15s ease;
+        }
+
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Smooth transitions */
+        .preset-btn.active {
+            background-color: #2A2825;
+            color: #FDFBF7;
+            border-color: #2A2825;
+        }
+        
+        .mode-tab.active {
+            background-color: #FDFBF7;
+            color: #2A2825;
+            box-shadow: 0 2px 8px rgba(42, 40, 37, 0.08);
+        }
+
+        /* Subtle toast animation */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 20px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: slideUp 0.25s ease forwards;
+        }
+    </style>
+</head>
+<body class="bg-cream-50 text-charcoal-800 font-sans antialiased selection:bg-tomato-100 selection:text-tomato-700 min-h-screen">
+
+    <!-- Header -->
+    <header class="border-b border-cream-200 bg-cream-50/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-tomato-500 text-white flex items-center justify-center shadow-sm">
+                    <!-- Inline SVG Pizza Icon -->
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 20c3.5 1.5 7 2 10 2s6.5-.5 10-2L12 2z"/>
+                        <circle cx="12" cy="11" r="1.2" fill="currentColor"/>
+                        <circle cx="9.5" cy="15.5" r="1.2" fill="currentColor"/>
+                        <circle cx="14.5" cy="15.5" r="1.2" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-charcoal-900 leading-none">محاسبه‌گر خمیر پیتزا</h1>
+                    <p class="text-[11px] text-charcoal-700/70 mt-1">فرمولاسیون دقیق نانوایی · واحدهای متریک اروپا</p>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-xs font-medium bg-cream-100 text-charcoal-700 px-3 py-1.5 rounded-full border border-cream-200">
+                <span class="w-2 h-2 rounded-full bg-olive-500"></span>
+                <span>گرم · میلی‌لیتر · سلسیوس · سانتی‌متر</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        
+        <!-- Intro & Presets Section -->
+        <section class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-charcoal-900">سبک پیتزا را انتخاب کنید</h2>
+                    <p class="text-sm text-charcoal-700/80 mt-1">درصدهای نانوایی به صورت خودکار تنظیم می‌شوند و در هر لحظه قابل ویرایش هستند.</p>
+                </div>
+            </div>
+            
+            <!-- Presets Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" id="presetsContainer">
+                <button type="button" data-preset="neapolitan" class="preset-btn active text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
+                    <div class="font-bold text-sm">ناپلی (Neapolitan)</div>
+                    <div class="text-[11px] opacity-75 mt-1">آب ۶۵٪ · نمک ۳٪ · کلاسیک</div>
+                </button>
+                <button type="button" data-preset="newyork" class="preset-btn text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
+                    <div class="font-bold text-sm">نیویورکی (New York)</div>
+                    <div class="text-[11px] opacity-75 mt-1">آب ۶۲٪ · شکر ۲٪ · روغن ۲.۵٪</div>
+                </button>
+                <button type="button" data-preset="detroit" class="preset-btn text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
+                    <div class="font-bold text-sm">دیترویت / تابه</div>
+                    <div class="text-[11px] opacity-75 mt-1">آب ۷۰٪ · شکر ۱٪ · روغن ۳٪</div>
+                </button>
+                <button type="button" data-preset="european" class="preset-btn text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
+                    <div class="font-bold text-sm">خانگی اروپایی</div>
+                    <div class="text-[11px] opacity-75 mt-1">آب ۶۰٪ · شکر ۱٪ · روغن ۲٪</div>
+                </button>
+                <button type="button" data-preset="custom" class="preset-btn col-span-2 sm:col-span-1 text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
+                    <div class="font-bold text-sm">سفارشی (Custom)</div>
+                    <div class="text-[11px] opacity-75 mt-1">تنظیم دلخواه تمام مقادیر</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Two-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- RIGHT COLUMN (Inputs in RTL): 7 cols -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Card 1: Basic Inputs (Quantity & Size) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
+                    <div class="flex items-center gap-2.5 mb-5">
+                        <span class="w-7 h-7 rounded-lg bg-cream-100 text-charcoal-800 flex items-center justify-center text-sm font-bold">۱</span>
+                        <h3 class="text-base font-bold text-charcoal-900">تعداد و اندازه چانه‌ها</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- Dough Ball Count Stepper -->
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal-800 mb-2">تعداد چانه / پیتزا</label>
+                            <div class="flex items-center bg-cream-50 border border-cream-200 rounded-2xl p-1.5 w-full">
+                                <button type="button" id="decBalls" class="w-11 h-11 rounded-xl bg-white border border-cream-200 text-charcoal-900 hover:bg-cream-100 active:scale-95 transition flex items-center justify-center text-xl font-bold shadow-sm">−</button>
+                                <input type="number" id="ballCount" value="4" min="1" max="100" class="flex-1 text-center bg-transparent text-xl font-bold text-charcoal-900 focus:outline-none">
+                                <button type="button" id="incBalls" class="w-11 h-11 rounded-xl bg-white border border-cream-200 text-charcoal-900 hover:bg-cream-100 active:scale-95 transition flex items-center justify-center text-xl font-bold shadow-sm">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Size Mode Toggle & Input -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-sm font-medium text-charcoal-800">مبنای اندازه</label>
+                                <div class="inline-flex bg-cream-100 p-1 rounded-xl border border-cream-200 text-xs font-medium">
+                                    <button type="button" id="modeWeightBtn" class="mode-tab active px-2.5 py-1 rounded-lg transition">وزن (گرم)</button>
+                                    <button type="button" id="modeDiameterBtn" class="mode-tab px-2.5 py-1 rounded-lg text-charcoal-700 transition">قطر (cm)</button>
+                                </div>
+                            </div>
+
+                            <!-- Weight Input Mode -->
+                            <div id="weightInputContainer" class="flex items-center bg-cream-50 border border-cream-200 rounded-2xl px-4 h-[58px]">
+                                <input type="number" id="ballWeight" value="250" min="100" max="1500" step="5" class="flex-1 bg-transparent text-xl font-bold text-charcoal-900 focus:outline-none">
+                                <span class="text-sm font-medium text-charcoal-700/70 mr-2">گرم / چانه</span>
+                            </div>
+
+                            <!-- Diameter Selection Mode -->
+                            <div id="diameterInputContainer" class="hidden">
+                                <div class="grid grid-cols-4 gap-1.5" id="diameterButtons">
+                                    <button type="button" data-cm="26" data-grams="200" class="diam-btn py-3 rounded-xl border border-cream-200 bg-cream-50 text-xs font-bold hover:border-tomato-500 transition">26 cm<br><span class="text-[10px] font-normal text-charcoal-700/70">200g</span></button>
+                                    <button type="button" data-cm="30" data-grams="250" class="diam-btn active-diam py-3 rounded-xl border-2 border-tomato-500 bg-tomato-50 text-tomato-700 text-xs font-bold transition">30 cm<br><span class="text-[10px] font-normal opacity-80">250g</span></button>
+                                    <button type="button" data-cm="32" data-grams="285" class="diam-btn py-3 rounded-xl border border-cream-200 bg-cream-50 text-xs font-bold hover:border-tomato-500 transition">32 cm<br><span class="text-[10px] font-normal text-charcoal-700/70">285g</span></button>
+                                    <button type="button" data-cm="36" data-grams="350" class="diam-btn py-3 rounded-xl border border-cream-200 bg-cream-50 text-xs font-bold hover:border-tomato-500 transition">36 cm<br><span class="text-[10px] font-normal text-charcoal-700/70">350g</span></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Baker's Percentages -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-cream-100 text-charcoal-800 flex items-center justify-center text-sm font-bold">۲</span>
+                            <h3 class="text-base font-bold text-charcoal-900">درصدهای نانوایی (نسبت به آرد)</h3>
+                        </div>
+                        <span class="text-[11px] bg-cream-100 px-2.5 py-1 rounded-full text-charcoal-700">آرد = ۱۰۰٪</span>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Hydration -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="hydrationSlider" class="text-sm font-semibold text-charcoal-800">درصد آب (هیدراتاسیون)</label>
+                                <div class="flex items-center gap-1 bg-cream-50 border border-cream-200 rounded-lg px-2.5 py-1">
+                                    <input type="number" id="hydrationInput" value="65" min="50" max="90" step="0.5" class="w-12 text-center bg-transparent text-sm font-bold text-tomato-600 focus:outline-none">
+                                    <span class="text-xs text-charcoal-700/70">٪</span>
+                                </div>
+                            </div>
+                            <input type="range" id="hydrationSlider" min="50" max="90" step="0.5" value="65">
+                            <div class="flex justify-between text-[11px] text-charcoal-700/60 mt-1">
+                                <span>۵۰٪ (سفت)</span>
+                                <span>۶۵٪ (متعادل)</span>
+                                <span>۹۰٪ (بسیار مرطوب)</span>
+                            </div>
+                        </div>
+
+                        <!-- Salt -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="saltSlider" class="text-sm font-semibold text-charcoal-800">درصد نمک</label>
+                                <div class="flex items-center gap-1 bg-cream-50 border border-cream-200 rounded-lg px-2.5 py-1">
+                                    <input type="number" id="saltInput" value="3" min="0" max="5" step="0.1" class="w-12 text-center bg-transparent text-sm font-bold text-tomato-600 focus:outline-none">
+                                    <span class="text-xs text-charcoal-700/70">٪</span>
+                                </div>
+                            </div>
+                            <input type="range" id="saltSlider" min="0" max="5" step="0.1" value="3">
+                        </div>
+
+                        <!-- Sugar & Oil Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-cream-100">
+                            <!-- Sugar -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="sugarSlider" class="text-sm font-semibold text-charcoal-800">درصد شکر</label>
+                                    <div class="flex items-center gap-1 bg-cream-50 border border-cream-200 rounded-lg px-2 py-0.5">
+                                        <input type="number" id="sugarInput" value="0" min="0" max="10" step="0.1" class="w-10 text-center bg-transparent text-sm font-bold text-tomato-600 focus:outline-none">
+                                        <span class="text-xs text-charcoal-700/70">٪</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sugarSlider" min="0" max="10" step="0.1" value="0">
+                            </div>
+
+                            <!-- Olive Oil -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="oilSlider" class="text-sm font-semibold text-charcoal-800">درصد روغن زیتون</label>
+                                    <div class="flex items-center gap-1 bg-cream-50 border border-cream-200 rounded-lg px-2 py-0.5">
+                                        <input type="number" id="oilInput" value="0" min="0" max="10" step="0.1" class="w-10 text-center bg-transparent text-sm font-bold text-tomato-600 focus:outline-none">
+                                        <span class="text-xs text-charcoal-700/70">٪</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="oilSlider" min="0" max="10" step="0.1" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Fermentation & Yeast -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
+                    <div class="flex items-center gap-2.5 mb-5">
+                        <span class="w-7 h-7 rounded-lg bg-cream-100 text-charcoal-800 flex items-center justify-center text-sm font-bold">۳</span>
+                        <h3 class="text-base font-bold text-charcoal-900">تنظیمات تخمیر و مخمر</h3>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Yeast Type -->
+                        <div>
+                            <label class="block text-sm font-semibold text-charcoal-800 mb-2">نوع مخمر</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="yeastTypeContainer">
+                                <button type="button" data-yeast="idy" class="yeast-btn active-yeast py-2.5 px-3 rounded-xl border-2 border-tomato-500 bg-tomato-50 text-tomato-700 text-xs font-bold transition text-center">
+                                    مخمر خشک فوری (IDY)
+                                </button>
+                                <button type="button" data-yeast="ady" class="yeast-btn py-2.5 px-3 rounded-xl border border-cream-200 bg-cream-50 text-charcoal-800 text-xs font-bold hover:border-charcoal-700/40 transition text-center">
+                                    مخمر خشک فعال (ADY)
+                                </button>
+                                <button type="button" data-yeast="fresh" class="yeast-btn py-2.5 px-3 rounded-xl border border-cream-200 bg-cream-50 text-charcoal-800 text-xs font-bold hover:border-charcoal-700/40 transition text-center">
+                                    مخمر تازه (Fresh)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Temperature & Time Sliders -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <!-- Temp -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="tempSlider" class="text-sm font-semibold text-charcoal-800">دمای تخمیر</label>
+                                    <span class="text-sm font-bold text-tomato-600 bg-tomato-50 px-2.5 py-0.5 rounded-lg" dir="ltr"><span id="tempVal">20</span> °C</span>
+                                </div>
+                                <input type="range" id="tempSlider" min="4" max="30" step="1" value="20">
+                                <div class="flex justify-between text-[11px] text-charcoal-700/60 mt-1">
+                                    <span>۴°C (یخچال)</span>
+                                    <span>۲۰°C (محیط)</span>
+                                    <span>۳۰°C (گرم)</span>
+                                </div>
+                            </div>
+
+                            <!-- Time -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="timeSlider" class="text-sm font-semibold text-charcoal-800">زمان تخمیر</label>
+                                    <span class="text-sm font-bold text-tomato-600 bg-tomato-50 px-2.5 py-0.5 rounded-lg"><span id="timeVal">24</span> ساعت</span>
+                                </div>
+                                <input type="range" id="timeSlider" min="2" max="72" step="1" value="24">
+                                <div class="flex justify-between text-[11px] text-charcoal-700/60 mt-1">
+                                    <span>۲ ساعت (سریع)</span>
+                                    <span>۲۴ ساعت</span>
+                                    <span>۷۲ ساعت</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LEFT COLUMN (Live Results Panel in RTL): 5 cols -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+                
+                <!-- Main Results Card -->
+                <div class="bg-charcoal-900 text-cream-50 rounded-3xl p-6 shadow-xl border border-charcoal-800">
+                    <div class="flex items-center justify-between pb-5 border-b border-white/10">
+                        <div>
+                            <div class="text-xs text-cream-200/70 mb-1">وزن کل خمیر</div>
+                            <div class="text-3xl font-extrabold tracking-tight"><span id="resTotalWeight">1000</span> <span class="text-base font-normal text-cream-200/80">گرم</span></div>
+                        </div>
+                        <div class="text-left bg-white/10 px-4 py-2.5 rounded-2xl">
+                            <div class="text-[11px] text-cream-200/70">وزن هر چانه</div>
+                            <div class="text-lg font-bold text-white"><span id="resPerBall">250</span> <span class="text-xs font-normal">گرم</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Ingredients Breakdown -->
+                    <div class="py-5 space-y-3" id="ingredientsList">
+                        <!-- Flour -->
+                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cream-100"></span>
+                                <span class="font-semibold text-sm">آرد پیتزا (نوع 00 یا نان)</span>
+                            </div>
+                            <div class="text-left">
+                                <span class="font-bold text-lg text-white" id="resFlour">595</span>
+                                <span class="text-xs text-cream-200/70 mr-1">گرم</span>
+                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono">100%</span>
+                            </div>
+                        </div>
+
+                        <!-- Water -->
+                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                                <span class="font-semibold text-sm">آب</span>
+                            </div>
+                            <div class="text-left">
+                                <span class="font-bold text-lg text-white" id="resWater">387</span>
+                                <span class="text-xs text-cream-200/70 mr-1">میلی‌لیتر</span>
+                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctWater">65%</span>
+                            </div>
+                        </div>
+
+                        <!-- Salt -->
+                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                                <span class="font-semibold text-sm">نمک</span>
+                            </div>
+                            <div class="text-left">
+                                <span class="font-bold text-lg text-white" id="resSalt">17.8</span>
+                                <span class="text-xs text-cream-200/70 mr-1">گرم</span>
+                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctSalt">3%</span>
+                            </div>
+                        </div>
+
+                        <!-- Yeast -->
+                        <div class="flex items-center justify-between bg-tomato-500/20 border border-tomato-500/40 px-4 py-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-tomato-500"></span>
+                                <div>
+                                    <span class="font-semibold text-sm block" id="resYeastLabel">مخمر خشک فوری (IDY)</span>
+                                </div>
+                            </div>
+                            <div class="text-left">
+                                <span class="font-bold text-lg text-tomato-100" id="resYeast">0.5</span>
+                                <span class="text-xs text-tomato-100/80 mr-1">گرم</span>
+                                <span class="text-[11px] text-tomato-100/60 mr-2 font-mono" id="pctYeast">0.08%</span>
+                            </div>
+                        </div>
+
+                        <!-- Sugar (Conditional) -->
+                        <div id="sugarRow" class="hidden flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                                <span class="font-semibold text-sm">شکر</span>
+                            </div>
+                            <div class="text-left">
+                                <span class="font-bold text-lg text-white" id="resSugar">0</span>
+                                <span class="text-xs text-cream-200/70 mr-1">گرم</span>
+                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctSugar">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Olive Oil (Conditional) -->
+                        <div id="oilRow" class="hidden flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-olive-500"></span>
+                                <span class="font-semibold text-sm">روغن زیتون</span>
+                            </div>
+                            <div class="text-left">
+                                <span class="font-bold text-lg text-white" id="resOil">0</span>
+                                <span class="text-xs text-cream-200/70 mr-1">گرم</span>
+                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctOil">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Copy Button -->
+                    <button type="button" id="copyBtn" class="w-full py-3.5 px-4 rounded-2xl bg-tomato-500 hover:bg-tomato-600 active:scale-[0.98] text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-tomato-500/25 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <span>کپی کردن دستور</span>
+                    </button>
+                </div>
+
+                <!-- Dynamic Preparation Summary Card -->
+                <div class="bg-cream-100 rounded-3xl p-5 border border-cream-200">
+                    <div class="flex items-center gap-2 mb-3">
+                        <svg class="w-4 h-4 text-tomato-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <h4 class="text-sm font-bold text-charcoal-900">خلاصه روش آماده‌سازی پیشنهادی</h4>
+                    </div>
+                    <ol id="prepSteps" class="text-xs leading-relaxed text-charcoal-800 space-y-2 list-decimal list-inside marker:font-bold marker:text-tomato-600">
+                        <!-- Populated dynamically via JS -->
+                    </ol>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-charcoal-900 text-cream-50 px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none z-50 border border-white/10">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>دستور خمیر با موفقیت در کلیپ‌بورد کپی شد!</span>
+    </div>
+
+    <script>
+        // Pizza Style Presets
+        const PRESETS = {
+            neapolitan: { hydration: 65, salt: 3.0, sugar: 0.0, oil: 0.0, name: 'ناپلی (Neapolitan)' },
+            newyork:    { hydration: 62, salt: 2.5, sugar: 2.0, oil: 2.5, name: 'نیویورکی (New York)' },
+            detroit:    { hydration: 70, salt: 2.5, sugar: 1.0, oil: 3.0, name: 'دیترویت / تابه' },
+            european:   { hydration: 60, salt: 2.2, sugar: 1.0, oil: 2.0, name: 'خانگی اروپایی' },
+            custom:     null
+        };
+
+        const YEAST_LABELS = {
+            idy:   'مخمر خشک فوری (IDY)',
+            ady:   'مخمر خشک فعال (ADY)',
+            fresh: 'مخمر تازه (Fresh)'
+        };
+
+        // App State
+        let state = {
+            preset: 'neapolitan',
+            ballCount: 4,
+            ballWeight: 250,
+            hydration: 65,
+            salt: 3.0,
+            sugar: 0.0,
+            oil: 0.0,
+            yeastType: 'idy',
+            tempC: 20,
+            timeHours: 24,
+            sizeMode: 'weight' // 'weight' | 'diameter'
+        };
+
+        // DOM Elements
+        const el = {
+            ballCount: document.getElementById('ballCount'),
+            incBalls: document.getElementById('incBalls'),
+            decBalls: document.getElementById('decBalls'),
+            ballWeight: document.getElementById('ballWeight'),
+            modeWeightBtn: document.getElementById('modeWeightBtn'),
+            modeDiameterBtn: document.getElementById('modeDiameterBtn'),
+            weightInputContainer: document.getElementById('weightInputContainer'),
+            diameterInputContainer: document.getElementById('diameterInputContainer'),
+            hydrationSlider: document.getElementById('hydrationSlider'),
+            hydrationInput: document.getElementById('hydrationInput'),
+            saltSlider: document.getElementById('saltSlider'),
+            saltInput: document.getElementById('saltInput'),
+            sugarSlider: document.getElementById('sugarSlider'),
+            sugarInput: document.getElementById('sugarInput'),
+            oilSlider: document.getElementById('oilSlider'),
+            oilInput: document.getElementById('oilInput'),
+            tempSlider: document.getElementById('tempSlider'),
+            tempVal: document.getElementById('tempVal'),
+            timeSlider: document.getElementById('timeSlider'),
+            timeVal: document.getElementById('timeVal'),
+            // Results
+            resTotalWeight: document.getElementById('resTotalWeight'),
+            resPerBall: document.getElementById('resPerBall'),
+            resFlour: document.getElementById('resFlour'),
+            resWater: document.getElementById('resWater'),
+            resSalt: document.getElementById('resSalt'),
+            resYeast: document.getElementById('resYeast'),
+            resYeastLabel: document.getElementById('resYeastLabel'),
+            resSugar: document.getElementById('resSugar'),
+            resOil: document.getElementById('resOil'),
+            pctWater: document.getElementById('pctWater'),
+            pctSalt: document.getElementById('pctSalt'),
+            pctYeast: document.getElementById('pctYeast'),
+            pctSugar: document.getElementById('pctSugar'),
+            pctOil: document.getElementById('pctOil'),
+            sugarRow: document.getElementById('sugarRow'),
+            oilRow: document.getElementById('oilRow'),
+            prepSteps: document.getElementById('prepSteps'),
+            copyBtn: document.getElementById('copyBtn'),
+            toast: document.getElementById('toast')
+        };
+
+        /**
+         * Estimates required IDY (Instant Dry Yeast) percentage using standard European baking heuristics.
+         * Scales inversely with time and exponentially with temperature.
+         */
+        function estimateYeastPercent(hours, tempC, type) {
+            // Base heuristic anchored at 20°C and 24 hours ≈ 0.08% IDY
+            const tempFactor = Math.pow(2, (20 - tempC) / 7.5);
+            const rawIdy = 0.08 * (24 / hours) * tempFactor;
+            // Clamp within sensible baking limits
+            const idyPercent = Math.max(0.02, Math.min(2.0, rawIdy));
+
+            if (type === 'ady') return idyPercent * 1.25;   // ADY requires ~25% more than IDY
+            if (type === 'fresh') return idyPercent * 3.0;  // Fresh yeast requires ~3x IDY
+            return idyPercent;
+        }
+
+        /**
+         * Formats numbers cleanly (e.g., 12.0 -> 12, 12.34 -> 12.3)
+         */
+        function fmt(num, decimals = 1) {
+            return Number(num.toFixed(decimals)).toString();
+        }
+
+        /**
+         * Recalculates all ingredients and updates UI in real time.
+         */
+        function calculate() {
+            const totalWeight = state.ballCount * state.ballWeight;
+            const yeastPct = estimateYeastPercent(state.timeHours, state.tempC, state.yeastType);
+            const totalPct = 100 + state.hydration + state.salt + state.sugar + state.oil + yeastPct;
+
+            const flour = (totalWeight / totalPct) * 100;
+            const water = flour * (state.hydration / 100);
+            const salt = flour * (state.salt / 100);
+            const sugar = flour * (state.sugar / 100);
+            const oil = flour * (state.oil / 100);
+            const yeast = flour * (yeastPct / 100);
+
+            // Update Totals
+            el.resTotalWeight.textContent = Math.round(totalWeight);
+            el.resPerBall.textContent = Math.round(state.ballWeight);
+
+            // Update Ingredients
+            el.resFlour.textContent = Math.round(flour);
+            el.resWater.textContent = Math.round(water);
+            el.pctWater.textContent = `${fmt(state.hydration)}%`;
+
+            el.resSalt.textContent = fmt(salt, 1);
+            el.pctSalt.textContent = `${fmt(state.salt)}%`;
+
+            el.resYeastLabel.textContent = YEAST_LABELS[state.yeastType];
+            el.resYeast.textContent = yeast < 1 ? fmt(yeast, 2) : fmt(yeast, 1);
+            el.pctYeast.textContent = `${fmt(yeastPct, 2)}%`;
+
+            // Conditional Sugar Row
+            if (state.sugar > 0) {
+                el.sugarRow.classList.remove('hidden');
+                el.resSugar.textContent = fmt(sugar, 1);
+                el.pctSugar.textContent = `${fmt(state.sugar)}%`;
+            } else {
+                el.sugarRow.classList.add('hidden');
+            }
+
+            // Conditional Oil Row
+            if (state.oil > 0) {
+                el.oilRow.classList.remove('hidden');
+                el.resOil.textContent = fmt(oil, 1);
+                el.pctOil.textContent = `${fmt(state.oil)}%`;
+            } else {
+                el.oilRow.classList.add('hidden');
+            }
+
+            // Update Preparation Summary based on fermentation temperature
+            updatePrepSteps(flour, water, state.tempC, state.timeHours);
+        }
+
+        /**
+         * Updates the brief step-by-step preparation summary in Persian.
+         */
+        function updatePrepSteps(flour, water, tempC, timeHours) {
+            const isCold = tempC <= 10;
+            const steps = [];
+
+            if (state.yeastType === 'ady') {
+                steps.push('مخمر خشک فعال را در بخشی از آب ولرم حل کنید و ۵ تا ۱۰ دقیقه صبر کنید تا فعال و کف‌دار شود.');
+            } else if (state.yeastType === 'fresh') {
+                steps.push('مخمر تازه را در آب خنک یا ولرم کاملاً حل کنید تا یکدست شود.');
+            } else {
+                steps.push('آب را در ظرف بریزید و نمک را کاملاً در آن حل کنید؛ سپس مخمر فوری و آرد را اضافه کنید.');
+            }
+
+            if (state.oil > 0) {
+                steps.push('پس از ترکیب اولیه آرد و آب، شکر و روغن زیتون را اضافه کرده و خمیر را ۸ تا ۱۰ دقیقه ورز دهید تا کاملاً نرم و کشسان شود.');
+            } else {
+                steps.push('خمیر را ۸ تا ۱۰ دقیقه ورز دهید تا سطحی صاف و یکدست پیدا کند و تست پنجره را پاس کند.');
+            }
+
+            if (isCold) {
+                steps.push(`خمیر را در ظرف دربسته به مدت ${timeHours} ساعت در یخچال (دمای حدود ${tempC}°C) استراحت دهید تا طعم و بافت آن به اوج برسد.`);
+                steps.push('حدود ۲ تا ۳ ساعت پیش از پخت، خمیر را به چانه‌های هم‌وزن تقسیم کرده و در دمای محیط بگذارید تا هم‌دما و آماده باز کردن شود.');
+            } else {
+                steps.push(`خمیر را به چانه‌های ${Math.round(state.ballWeight)} گرمی تقسیم کرده، روی آن را بپوشانید و به مدت ${timeHours} ساعت در دمای محیط (${tempC}°C) استراحت دهید.`);
+                steps.push('پس از دو برابر شدن حجم و ایجاد حباب‌های ظریف، خمیر آماده باز کردن و پخت در داغ‌ترین دمای فر یا تنور است.');
+            }
+
+            el.prepSteps.innerHTML = steps.map(s => `<li>${s}</li>`).join('');
+        }
+
+        /**
+         * Syncs sliders and numeric inputs cleanly.
+         */
+        function bindRangeAndInput(slider, input, stateKey) {
+            const sync = (val) => {
+                const parsed = parseFloat(val);
+                if (!isNaN(parsed)) {
+                    state[stateKey] = parsed;
+                    slider.value = parsed;
+                    input.value = parsed;
+                    setActivePreset('custom');
+                    calculate();
+                }
+            };
+            slider.addEventListener('input', (e) => sync(e.target.value));
+            input.addEventListener('input', (e) => sync(e.target.value));
+        }
+
+        function setActivePreset(presetKey) {
+            state.preset = presetKey;
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.preset === presetKey);
+            });
+        }
+
+        // Preset Buttons Event Listeners
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.preset;
+                setActivePreset(key);
+                if (PRESETS[key]) {
+                    const p = PRESETS[key];
+                    state.hydration = p.hydration;
+                    state.salt = p.salt;
+                    state.sugar = p.sugar;
+                    state.oil = p.oil;
+
+                    el.hydrationSlider.value = el.hydrationInput.value = p.hydration;
+                    el.saltSlider.value = el.saltInput.value = p.salt;
+                    el.sugarSlider.value = el.sugarInput.value = p.sugar;
+                    el.oilSlider.value = el.oilInput.value = p.oil;
+                    calculate();
+                }
+            });
+        });
+
+        // Ball Count Stepper
+        el.incBalls.addEventListener('click', () => {
+            state.ballCount = Math.min(100, state.ballCount + 1);
+            el.ballCount.value = state.ballCount;
+            calculate();
+        });
+        el.decBalls.addEventListener('click', () => {
+            state.ballCount = Math.max(1, state.ballCount - 1);
+            el.ballCount.value = state.ballCount;
+            calculate();
+        });
+        el.ballCount.addEventListener('input', (e) => {
+            const v = parseInt(e.target.value, 10);
+            if (!isNaN(v) && v >= 1) {
+                state.ballCount = Math.min(100, v);
+                calculate();
+            }
+        });
+
+        // Size Mode Toggle
+        el.modeWeightBtn.addEventListener('click', () => {
+            state.sizeMode = 'weight';
+            el.modeWeightBtn.classList.add('active');
+            el.modeDiameterBtn.classList.remove('active');
+            el.weightInputContainer.classList.remove('hidden');
+            el.diameterInputContainer.classList.add('hidden');
+        });
+        el.modeDiameterBtn.addEventListener('click', () => {
+            state.sizeMode = 'diameter';
+            el.modeDiameterBtn.classList.add('active');
+            el.modeWeightBtn.classList.remove('active');
+            el.diameterInputContainer.classList.remove('hidden');
+            el.weightInputContainer.classList.add('hidden');
+        });
+
+        el.ballWeight.addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            if (!isNaN(v) && v >= 50) {
+                state.ballWeight = v;
+                calculate();
+            }
+        });
+
+        // Diameter Buttons
+        document.querySelectorAll('.diam-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diam-btn').forEach(b => {
+                    b.classList.remove('border-2', 'border-tomato-500', 'bg-tomato-50', 'text-tomato-700');
+                    b.classList.add('border', 'border-cream-200', 'bg-cream-50');
+                });
+                btn.classList.remove('border', 'border-cream-200', 'bg-cream-50');
+                btn.classList.add('border-2', 'border-tomato-500', 'bg-tomato-50', 'text-tomato-700');
+
+                const grams = parseInt(btn.dataset.grams, 10);
+                state.ballWeight = grams;
+                el.ballWeight.value = grams;
+                calculate();
+            });
+        });
+
+        // Bind Baker's Percentages
+        bindRangeAndInput(el.hydrationSlider, el.hydrationInput, 'hydration');
+        bindRangeAndInput(el.saltSlider, el.saltInput, 'salt');
+        bindRangeAndInput(el.sugarSlider, el.sugarInput, 'sugar');
+        bindRangeAndInput(el.oilSlider, el.oilInput, 'oil');
+
+        // Yeast Type Buttons
+        document.querySelectorAll('.yeast-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.yeast-btn').forEach(b => {
+                    b.classList.remove('border-2', 'border-tomato-500', 'bg-tomato-50', 'text-tomato-700');
+                    b.classList.add('border', 'border-cream-200', 'bg-cream-50', 'text-charcoal-800');
+                });
+                btn.classList.remove('border', 'border-cream-200', 'bg-cream-50', 'text-charcoal-800');
+                btn.classList.add('border-2', 'border-tomato-500', 'bg-tomato-50', 'text-tomato-700');
+                state.yeastType = btn.dataset.yeast;
+                calculate();
+            });
+        });
+
+        // Temperature & Time Sliders
+        el.tempSlider.addEventListener('input', (e) => {
+            state.tempC = parseInt(e.target.value, 10);
+            el.tempVal.textContent = state.tempC;
+            calculate();
+        });
+        el.timeSlider.addEventListener('input', (e) => {
+            state.timeHours = parseInt(e.target.value, 10);
+            el.timeVal.textContent = state.timeHours;
+            calculate();
+        });
+
+        // Copy Recipe to Clipboard (using document.execCommand for iframe compatibility)
+        el.copyBtn.addEventListener('click', () => {
+            const presetName = PRESETS[state.preset] ? PRESETS[state.preset].name : 'سفارشی';
+            let text = `دستور خمیر پیتزا (${presetName})\n`;
+            text += `تعداد: ${state.ballCount} چانه × ${state.ballWeight} گرم (وزن کل: ${el.resTotalWeight.textContent} گرم)\n`;
+            text += `تخمیر: ${state.timeHours} ساعت در دمای ${state.tempC}°C\n`;
+            text += `--------------------------\n`;
+            text += `آرد: ${el.resFlour.textContent} گرم (100%)\n`;
+            text += `آب: ${el.resWater.textContent} میلی‌لیتر (${el.pctWater.textContent})\n`;
+            text += `نمک: ${el.resSalt.textContent} گرم (${el.pctSalt.textContent})\n`;
+            text += `${YEAST_LABELS[state.yeastType]}: ${el.resYeast.textContent} گرم (${el.pctYeast.textContent})\n`;
+            if (state.sugar > 0) text += `شکر: ${el.resSugar.textContent} گرم (${el.pctSugar.textContent})\n`;
+            if (state.oil > 0) text += `روغن زیتون: ${el.resOil.textContent} گرم (${el.pctOil.textContent})\n`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(textarea);
+        });
+
+        function showToast() {
+            el.toast.classList.remove('opacity-0');
+            el.toast.classList.add('toast-show');
+            setTimeout(() => {
+                el.toast.classList.remove('toast-show');
+                el.toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
