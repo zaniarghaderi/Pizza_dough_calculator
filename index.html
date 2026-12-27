@@ -382,87 +382,118 @@
                         </div>
                     </div>
 
+                    <!-- Display Mode Toggle (Both / Weight / Spoons) -->
+                    <div class="mt-4 bg-white/5 p-1 rounded-2xl border border-white/10 grid grid-cols-3 gap-1 text-[11px] font-bold">
+                        <button type="button" data-view="both" class="view-mode-btn bg-cream-50 text-charcoal-900 py-2 rounded-xl transition shadow-sm cursor-pointer">هر دو (وزن + قاشق)</button>
+                        <button type="button" data-view="weight" class="view-mode-btn text-cream-200/80 hover:text-white py-2 rounded-xl transition cursor-pointer">فقط وزن</button>
+                        <button type="button" data-view="spoons" class="view-mode-btn text-cream-200/80 hover:text-white py-2 rounded-xl transition cursor-pointer">فقط قاشق</button>
+                    </div>
+
                     <!-- Ingredients Breakdown -->
                     <div class="py-5 space-y-3" id="ingredientsList">
                         <!-- Flour -->
-                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
-                            <div class="flex items-center gap-3">
-                                <span class="w-2.5 h-2.5 rounded-full bg-cream-100"></span>
-                                <span class="font-semibold text-sm">آرد پیتزا (نوع 00 یا نان)</span>
+                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cream-100 shrink-0"></span>
+                                <span class="font-semibold text-sm truncate">آرد پیتزا (نوع 00 یا نان)</span>
                             </div>
-                            <div class="text-left">
-                                <span class="font-bold text-lg text-white" id="resFlour">595</span>
-                                <span class="text-xs text-cream-200/70 mr-1">گرم</span>
-                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono">100%</span>
+                            <div class="text-left shrink-0">
+                                <div class="weight-val">
+                                    <span class="font-bold text-lg text-white" id="resFlour">595</span>
+                                    <span class="text-xs text-cream-200/70 mr-1">گرم</span>
+                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono">100%</span>
+                                </div>
+                                <div class="spoon-val text-[11px] text-amber-200/90 mt-0.5 font-medium" id="spoonFlour">≈ ۵ پیمانه</div>
                             </div>
                         </div>
 
                         <!-- Water -->
-                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
-                            <div class="flex items-center gap-3">
-                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
                                 <span class="font-semibold text-sm">آب</span>
                             </div>
-                            <div class="text-left">
-                                <span class="font-bold text-lg text-white" id="resWater">387</span>
-                                <span class="text-xs text-cream-200/70 mr-1">میلی‌لیتر</span>
-                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctWater">65%</span>
+                            <div class="text-left shrink-0">
+                                <div class="weight-val">
+                                    <span class="font-bold text-lg text-white" id="resWater">387</span>
+                                    <span class="text-xs text-cream-200/70 mr-1">میلی‌لیتر</span>
+                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctWater">65%</span>
+                                </div>
+                                <div class="spoon-val text-[11px] text-sky-200/90 mt-0.5 font-medium" id="spoonWater">≈ ۱½ پیمانه + ۲ ق.غ</div>
                             </div>
                         </div>
 
                         <!-- Salt -->
-                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
-                            <div class="flex items-center gap-3">
-                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
                                 <span class="font-semibold text-sm">نمک</span>
                             </div>
-                            <div class="text-left">
-                                <span class="font-bold text-lg text-white" id="resSalt">17.8</span>
-                                <span class="text-xs text-cream-200/70 mr-1">گرم</span>
-                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctSalt">3%</span>
+                            <div class="text-left shrink-0">
+                                <div class="weight-val">
+                                    <span class="font-bold text-lg text-white" id="resSalt">17.8</span>
+                                    <span class="text-xs text-cream-200/70 mr-1">گرم</span>
+                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctSalt">3%</span>
+                                </div>
+                                <div class="spoon-val text-[11px] text-slate-200/90 mt-0.5 font-medium" id="spoonSalt">≈ ۳ قاشق چای‌خوری</div>
                             </div>
                         </div>
 
                         <!-- Yeast -->
-                        <div class="flex items-center justify-between bg-tomato-500/20 border border-tomato-500/40 px-4 py-3 rounded-2xl">
-                            <div class="flex items-center gap-3">
-                                <span class="w-2.5 h-2.5 rounded-full bg-tomato-500"></span>
+                        <div class="flex items-center justify-between bg-tomato-500/20 border border-tomato-500/40 px-4 py-3 rounded-2xl gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-tomato-500 shrink-0"></span>
                                 <div>
                                     <span class="font-semibold text-sm block" id="resYeastLabel">مخمر خشک فوری (IDY)</span>
                                 </div>
                             </div>
-                            <div class="text-left">
-                                <span class="font-bold text-lg text-tomato-100" id="resYeast">0.5</span>
-                                <span class="text-xs text-tomato-100/80 mr-1">گرم</span>
-                                <span class="text-[11px] text-tomato-100/60 mr-2 font-mono" id="pctYeast">0.08%</span>
+                            <div class="text-left shrink-0">
+                                <div class="weight-val">
+                                    <span class="font-bold text-lg text-tomato-100" id="resYeast">0.5</span>
+                                    <span class="text-xs text-tomato-100/80 mr-1">گرم</span>
+                                    <span class="text-[11px] text-tomato-100/60 mr-2 font-mono" id="pctYeast">0.08%</span>
+                                </div>
+                                <div class="spoon-val text-[11px] text-tomato-100/90 mt-0.5 font-medium" id="spoonYeast">≈ ¼ قاشق چای‌خوری</div>
                             </div>
                         </div>
 
                         <!-- Sugar (Conditional) -->
-                        <div id="sugarRow" class="hidden flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
-                            <div class="flex items-center gap-3">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                        <div id="sugarRow" class="hidden flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
                                 <span class="font-semibold text-sm">شکر</span>
                             </div>
-                            <div class="text-left">
-                                <span class="font-bold text-lg text-white" id="resSugar">0</span>
-                                <span class="text-xs text-cream-200/70 mr-1">گرم</span>
-                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctSugar">0%</span>
+                            <div class="text-left shrink-0">
+                                <div class="weight-val">
+                                    <span class="font-bold text-lg text-white" id="resSugar">0</span>
+                                    <span class="text-xs text-cream-200/70 mr-1">گرم</span>
+                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctSugar">0%</span>
+                                </div>
+                                <div class="spoon-val text-[11px] text-amber-200/90 mt-0.5 font-medium" id="spoonSugar">≈ ۰</div>
                             </div>
                         </div>
 
                         <!-- Olive Oil (Conditional) -->
-                        <div id="oilRow" class="hidden flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
-                            <div class="flex items-center gap-3">
-                                <span class="w-2.5 h-2.5 rounded-full bg-olive-500"></span>
+                        <div id="oilRow" class="hidden flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-olive-500 shrink-0"></span>
                                 <span class="font-semibold text-sm">روغن زیتون</span>
                             </div>
-                            <div class="text-left">
-                                <span class="font-bold text-lg text-white" id="resOil">0</span>
-                                <span class="text-xs text-cream-200/70 mr-1">گرم</span>
-                                <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctOil">0%</span>
+                            <div class="text-left shrink-0">
+                                <div class="weight-val">
+                                    <span class="font-bold text-lg text-white" id="resOil">0</span>
+                                    <span class="text-xs text-cream-200/70 mr-1">گرم</span>
+                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctOil">0%</span>
+                                </div>
+                                <div class="spoon-val text-[11px] text-lime-200/90 mt-0.5 font-medium" id="spoonOil">≈ ۰</div>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Spoon Accuracy Note -->
+                    <div id="spoonNote" class="mb-4 text-[11px] leading-relaxed text-cream-200/75 bg-white/5 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-start gap-2">
+                        <span class="text-amber-300 text-sm leading-none mt-0.5">ⓘ</span>
+                        <span>مقادیر قاشق و پیمانه (استاندارد اروپا: ق.غ = ۱۵ml، ق.چ = ۵ml) <strong>تقریبی</strong> هستند؛ به‌ویژه برای آرد. برای بهترین و دقیق‌ترین نتیجه در پیتزا، استفاده از ترازوی آشپزخانه توصیه می‌شود.</span>
                     </div>
 
                     <!-- Copy Button -->
@@ -527,7 +558,8 @@
             yeastType: 'idy',
             tempC: 20,
             timeHours: 24,
-            sizeMode: 'weight' // 'weight' | 'diameter'
+            sizeMode: 'weight', // 'weight' | 'diameter'
+            displayMode: 'both' // 'both' | 'weight' | 'spoons'
         };
 
         // DOM Elements
@@ -569,25 +601,117 @@
             pctOil: document.getElementById('pctOil'),
             sugarRow: document.getElementById('sugarRow'),
             oilRow: document.getElementById('oilRow'),
+            spoonFlour: document.getElementById('spoonFlour'),
+            spoonWater: document.getElementById('spoonWater'),
+            spoonSalt: document.getElementById('spoonSalt'),
+            spoonYeast: document.getElementById('spoonYeast'),
+            spoonSugar: document.getElementById('spoonSugar'),
+            spoonOil: document.getElementById('spoonOil'),
+            spoonNote: document.getElementById('spoonNote'),
             prepSteps: document.getElementById('prepSteps'),
             copyBtn: document.getElementById('copyBtn'),
             toast: document.getElementById('toast')
         };
 
         /**
-         * Estimates required IDY (Instant Dry Yeast) percentage using standard European baking heuristics.
-         * Scales inversely with time and exponentially with temperature.
+         * Converts numbers to clean fraction strings (e.g. 1.5 -> "1½", 0.25 -> "¼").
          */
-        function estimateYeastPercent(hours, tempC, type) {
-            // Base heuristic anchored at 20°C and 24 hours ≈ 0.08% IDY
-            const tempFactor = Math.pow(2, (20 - tempC) / 7.5);
-            const rawIdy = 0.08 * (24 / hours) * tempFactor;
-            // Clamp within sensible baking limits
-            const idyPercent = Math.max(0.02, Math.min(2.0, rawIdy));
+        function formatFraction(val) {
+            if (val < 0.125) return '⅛';
+            const whole = Math.floor(val);
+            const rem = val - whole;
+            let frac = '';
+            if (rem >= 0.875) return String(whole + 1);
+            if (rem >= 0.625) frac = '¾';
+            else if (rem >= 0.375) frac = '½';
+            else if (rem >= 0.18) frac = '¼';
+            if (whole === 0) return frac || '¼';
+            return frac ? `${whole}${frac}` : String(whole);
+        }
 
-            if (type === 'ady') return idyPercent * 1.25;   // ADY requires ~25% more than IDY
-            if (type === 'fresh') return idyPercent * 3.0;  // Fresh yeast requires ~3x IDY
-            return idyPercent;
+        /**
+         * Formats European household spoon/cup measurements based on approximate densities:
+         * 1 tbsp = 15 ml, 1 tsp = 5 ml, 1 cup = 240 ml
+         * Flour ~120g/cup (~8g/tbsp), Water 15ml/tbsp, Oil ~14g/tbsp, Salt ~6g/tsp, Sugar ~4.2g/tsp
+         * Yeast: IDY ~3.1g/tsp, ADY ~3.1g/tsp, Fresh ~4.5g/tsp
+         */
+        function getSpoonText(grams, kind) {
+            if (grams <= 0) return '';
+            if (kind === 'flour') {
+                const cups = grams / 120;
+                const wholeCups = Math.floor(cups);
+                const remGrams = grams - wholeCups * 120;
+                const tbsp = remGrams / 8;
+                if (cups >= 0.9) {
+                    const cupFrac = Math.round(tbsp);
+                    if (cupFrac === 0) return `≈ ${wholeCups} پیمانه`;
+                    if (cupFrac >= 13) return `≈ ${wholeCups + 1} پیمانه`;
+                    if (cupFrac >= 10 && cupFrac <= 12) return `≈ ${wholeCups}¾ پیمانه`;
+                    if (cupFrac >= 7 && cupFrac <= 9) return `≈ ${wholeCups}½ پیمانه`;
+                    if (cupFrac >= 3 && cupFrac <= 5) return `≈ ${wholeCups}¼ پیمانه`;
+                    return `≈ ${wholeCups} پیمانه + ${cupFrac} ق.غ`;
+                }
+                return `≈ ${Math.max(1, Math.round(grams / 8))} قاشق غذاخوری`;
+            }
+            if (kind === 'water') {
+                const cups = grams / 240;
+                if (cups >= 0.95) {
+                    const wholeCups = Math.floor(cups);
+                    const remMl = grams - wholeCups * 240;
+                    const tbsp = Math.round(remMl / 15);
+                    if (tbsp === 0) return `≈ ${wholeCups} پیمانه`;
+                    return `≈ ${wholeCups} پیمانه + ${tbsp} ق.غ`;
+                }
+                const tbsp = grams / 15;
+                if (tbsp >= 1) return `≈ ${formatFraction(tbsp)} قاشق غذاخوری`;
+                return `≈ ${formatFraction(grams / 5)} قاشق چای‌خوری`;
+            }
+            if (kind === 'oil') {
+                const tbsp = grams / 14;
+                if (tbsp >= 1) return `≈ ${formatFraction(tbsp)} قاشق غذاخوری`;
+                return `≈ ${formatFraction((grams / 14) * 3)} قاشق چای‌خوری`;
+            }
+            if (kind === 'salt') {
+                const tsp = grams / 6;
+                if (tsp >= 3) {
+                    const tbsp = Math.floor(tsp / 3);
+                    const remTsp = tsp - tbsp * 3;
+                    return remTsp >= 0.25 ? `≈ ${tbsp} ق.غ + ${formatFraction(remTsp)} ق.چ` : `≈ ${tbsp} قاشق غذاخوری`;
+                }
+                return `≈ ${formatFraction(tsp)} قاشق چای‌خوری`;
+            }
+            if (kind === 'sugar') {
+                const tsp = grams / 4.2;
+                if (tsp >= 3) {
+                    const tbsp = tsp / 3;
+                    return `≈ ${formatFraction(tbsp)} قاشق غذاخوری`;
+                }
+                return `≈ ${formatFraction(tsp)} قاشق چای‌خوری`;
+            }
+            if (kind === 'yeast') {
+                const density = state.yeastType === 'fresh' ? 4.5 : 3.1;
+                const tsp = grams / density;
+                if (tsp < 0.12) return '≈ یک پنس (سرقاشق چای‌خوری)';
+                if (tsp >= 3) return `≈ ${formatFraction(tsp / 3)} قاشق غذاخوری`;
+                return `≈ ${formatFraction(tsp)} قاشق چای‌خوری`;
+            }
+            return '';
+        }
+
+        function applyDisplayMode() {
+            const showWeight = state.displayMode === 'both' || state.displayMode === 'weight';
+            const showSpoons = state.displayMode === 'both' || state.displayMode === 'spoons';
+
+            document.querySelectorAll('.weight-val').forEach(node => {
+                node.classList.toggle('hidden', !showWeight);
+            });
+            document.querySelectorAll('.spoon-val').forEach(node => {
+                node.classList.toggle('hidden', !showSpoons);
+                node.classList.toggle('text-sm', state.displayMode === 'spoons');
+                node.classList.toggle('font-bold', state.displayMode === 'spoons');
+                node.classList.toggle('text-[11px]', state.displayMode !== 'spoons');
+            });
+            el.spoonNote.classList.toggle('hidden', !showSpoons);
         }
 
         /**
@@ -595,6 +719,25 @@
          */
         function fmt(num, decimals = 1) {
             return Number(num.toFixed(decimals)).toString();
+        }
+
+        /**
+         * Estimates yeast percentage based on fermentation time (hours),
+         * temperature (°C), and yeast type (idy, ady, fresh).
+         */
+        function estimateYeastPercent(hours, tempC, yeastType) {
+            // Base formula calibrated for Instant Dry Yeast (IDY)
+            // Higher temperature and longer time require exponentially less yeast
+            const tempFactor = Math.pow(0.89, tempC - 20);
+            const timeFactor = 24 / Math.max(1, hours);
+            let idyPct = 0.085 * tempFactor * Math.pow(timeFactor, 1.15);
+
+            // Clamp within practical baker's range for IDY (0.02% to 2.5%)
+            idyPct = Math.min(2.5, Math.max(0.02, idyPct));
+
+            if (yeastType === 'ady') return idyPct * 1.25;
+            if (yeastType === 'fresh') return idyPct * 3.0;
+            return idyPct;
         }
 
         /**
@@ -645,6 +788,16 @@
             } else {
                 el.oilRow.classList.add('hidden');
             }
+
+            // Update Spoon Measurements
+            el.spoonFlour.textContent = getSpoonText(flour, 'flour');
+            el.spoonWater.textContent = getSpoonText(water, 'water');
+            el.spoonSalt.textContent = getSpoonText(salt, 'salt');
+            el.spoonYeast.textContent = getSpoonText(yeast, 'yeast');
+            if (state.sugar > 0) el.spoonSugar.textContent = getSpoonText(sugar, 'sugar');
+            if (state.oil > 0) el.spoonOil.textContent = getSpoonText(oil, 'oil');
+
+            applyDisplayMode();
 
             // Update Preparation Summary based on fermentation temperature
             updatePrepSteps(flour, water, state.tempC, state.timeHours);
@@ -820,19 +973,43 @@
             calculate();
         });
 
+        // Display Mode Toggle (Both / Weight / Spoons)
+        document.querySelectorAll('.view-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.displayMode = btn.dataset.view;
+                document.querySelectorAll('.view-mode-btn').forEach(b => {
+                    b.classList.remove('bg-cream-50', 'text-charcoal-900', 'shadow-sm');
+                    b.classList.add('text-cream-200/80');
+                });
+                btn.classList.add('bg-cream-50', 'text-charcoal-900', 'shadow-sm');
+                btn.classList.remove('text-cream-200/80');
+                applyDisplayMode();
+            });
+        });
+
         // Copy Recipe to Clipboard (using document.execCommand for iframe compatibility)
         el.copyBtn.addEventListener('click', () => {
             const presetName = PRESETS[state.preset] ? PRESETS[state.preset].name : 'سفارشی';
+            const mode = state.displayMode;
+            const line = (label, weightStr, spoonStr) => {
+                if (mode === 'weight') return `${label}: ${weightStr}\n`;
+                if (mode === 'spoons') return `${label}: ${spoonStr}\n`;
+                return `${label}: ${weightStr} (${spoonStr})\n`;
+            };
+
             let text = `دستور خمیر پیتزا (${presetName})\n`;
             text += `تعداد: ${state.ballCount} چانه × ${state.ballWeight} گرم (وزن کل: ${el.resTotalWeight.textContent} گرم)\n`;
             text += `تخمیر: ${state.timeHours} ساعت در دمای ${state.tempC}°C\n`;
             text += `--------------------------\n`;
-            text += `آرد: ${el.resFlour.textContent} گرم (100%)\n`;
-            text += `آب: ${el.resWater.textContent} میلی‌لیتر (${el.pctWater.textContent})\n`;
-            text += `نمک: ${el.resSalt.textContent} گرم (${el.pctSalt.textContent})\n`;
-            text += `${YEAST_LABELS[state.yeastType]}: ${el.resYeast.textContent} گرم (${el.pctYeast.textContent})\n`;
-            if (state.sugar > 0) text += `شکر: ${el.resSugar.textContent} گرم (${el.pctSugar.textContent})\n`;
-            if (state.oil > 0) text += `روغن زیتون: ${el.resOil.textContent} گرم (${el.pctOil.textContent})\n`;
+            text += line('آرد', `${el.resFlour.textContent} گرم (100%)`, el.spoonFlour.textContent);
+            text += line('آب', `${el.resWater.textContent} میلی‌لیتر (${el.pctWater.textContent})`, el.spoonWater.textContent);
+            text += line('نمک', `${el.resSalt.textContent} گرم (${el.pctSalt.textContent})`, el.spoonSalt.textContent);
+            text += line(YEAST_LABELS[state.yeastType], `${el.resYeast.textContent} گرم (${el.pctYeast.textContent})`, el.spoonYeast.textContent);
+            if (state.sugar > 0) text += line('شکر', `${el.resSugar.textContent} گرم (${el.pctSugar.textContent})`, el.spoonSugar.textContent);
+            if (state.oil > 0) text += line('روغن زیتون', `${el.resOil.textContent} گرم (${el.pctOil.textContent})`, el.spoonOil.textContent);
+            if (mode !== 'weight') {
+                text += `\n* مقادیر قاشق و پیمانه تقریبی هستند؛ برای دقت بیشتر از ترازو استفاده کنید.`;
+            }
 
             const textarea = document.createElement('textarea');
             textarea.value = text;
