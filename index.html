@@ -1,1042 +1,146 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>محاسبه‌گر خمیر پیتزا | استاندارد اروپایی</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Vazirmatn Font for crisp Persian typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Vazirmatn', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: {
-                            50: '#FDFBF7',
-                            100: '#F7F3EB',
-                            200: '#EDE6D8',
-                            300: '#DED4C1',
-                        },
-                        charcoal: {
-                            700: '#3D3B38',
-                            800: '#2A2825',
-                            900: '#1A1917',
-                        },
-                        tomato: {
-                            50: '#FDF3F0',
-                            100: '#FCE3DC',
-                            500: '#D94E28',
-                            600: '#C23D1A',
-                            700: '#9E3013',
-                        },
-                        olive: {
-                            500: '#6B7A46',
-                            100: '#EFF2E6',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>محاسبه‌گر خمیر پیتزا</title>
+<meta name="claude:search" content="محاسبه‌گر خمیر پیتزا به فارسی: سبک، تعداد، اندازه و زمان تخمیر را وارد کنید و مقدار آرد، آب، نمک، روغن، شکر و مخمر را ببینید. Pizza dough calculator using baker's percentages.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6ef;--card:#fff;--fg:#2b2420;--mut:#7a6e65;--line:#e8ded2;--acc:#b8432b}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1715;--card:#26201d;--fg:#f3ebe2;--mut:#ac9f94;--line:#3b322d;--acc:#e8775c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 Vazirmatn,Tahoma,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 14px 40px}
+h1{font-size:24px;margin:0 0 12px}h2{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--mut)}
+input,select,button{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+button{cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid var(--line)}
+td+td{text-align:left;direction:ltr;font-weight:600}td small{color:var(--mut);font-weight:400}
+.big td{font-size:18px}tfoot td{color:var(--acc);border:0;font-weight:800}
+.note{font-size:12px;color:var(--mut);margin:8px 0 0}#err{color:var(--acc)}
 
-    <style>
-        /* Custom Range Slider Styling */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 6px;
-            background: #EDE6D8;
-            border-radius: 9999px;
-            outline: none;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #D94E28;
-            cursor: pointer;
-            border: 3px solid #FDFBF7;
-            box-shadow: 0 2px 6px rgba(217, 78, 40, 0.35);
-            transition: transform 0.15s ease, background-color 0.15s ease;
-        }
-
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.12);
-            background: #C23D1A;
-        }
-
-        input[type="range"]::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #D94E28;
-            cursor: pointer;
-            border: 3px solid #FDFBF7;
-            box-shadow: 0 2px 6px rgba(217, 78, 40, 0.35);
-            transition: transform 0.15s ease;
-        }
-
-        /* Hide number input arrows */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-
-        /* Smooth transitions */
-        .preset-btn.active {
-            background-color: #2A2825;
-            color: #FDFBF7;
-            border-color: #2A2825;
-        }
-        
-        .mode-tab.active {
-            background-color: #FDFBF7;
-            color: #2A2825;
-            box-shadow: 0 2px 8px rgba(42, 40, 37, 0.08);
-        }
-
-        /* Subtle toast animation */
-        @keyframes slideUp {
-            from { transform: translate(-50%, 20px); opacity: 0; }
-            to { transform: translate(-50%, 0); opacity: 1; }
-        }
-        .toast-show {
-            animation: slideUp 0.25s ease forwards;
-        }
-    </style>
+html{scroll-behavior:smooth}main{padding-bottom:90px}
+h2{margin-top:4px}.f{margin:8px 0;min-width:0}
+.seg{display:flex;gap:6px;margin:6px 0 10px}.seg label{flex:1;position:relative;color:var(--fg)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:44px;padding:6px 4px;border:1.5px solid var(--line);border-radius:11px;cursor:pointer;text-align:center;font-weight:600}
+.seg small{font-weight:400;font-size:11px;color:var(--mut)}
+.seg input:checked+span{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.step{display:flex;gap:6px;direction:ltr}.step input{text-align:center;min-width:0;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{display:none}.step button{width:44px;flex:none;margin:0;font-size:20px;line-height:1}
+summary{cursor:pointer;font-weight:600}
+.sl{display:grid;grid-template-columns:1fr auto;margin-top:10px}.sl output{font-weight:600}
+.sl input{grid-column:1/-1;accent-color:var(--acc);padding:0;border:0;min-height:32px}
+.bar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--acc);color:#fff;text-decoration:none;font-size:14px}
+td .sub{display:block;direction:rtl;font-size:13px}
+[hidden]{display:none!important}
+</style>
 </head>
-<body class="bg-cream-50 text-charcoal-800 font-sans antialiased selection:bg-tomato-100 selection:text-tomato-700 min-h-screen">
-
-    <!-- Header -->
-    <header class="border-b border-cream-200 bg-cream-50/90 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-tomato-500 text-white flex items-center justify-center shadow-sm">
-                    <!-- Inline SVG Pizza Icon -->
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L2 20c3.5 1.5 7 2 10 2s6.5-.5 10-2L12 2z"/>
-                        <circle cx="12" cy="11" r="1.2" fill="currentColor"/>
-                        <circle cx="9.5" cy="15.5" r="1.2" fill="currentColor"/>
-                        <circle cx="14.5" cy="15.5" r="1.2" fill="currentColor"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold tracking-tight text-charcoal-900 leading-none">محاسبه‌گر خمیر پیتزا</h1>
-                    <p class="text-[11px] text-charcoal-700/70 mt-1">فرمولاسیون دقیق نانوایی · واحدهای متریک اروپا</p>
-                </div>
-            </div>
-            <div class="hidden sm:flex items-center gap-2 text-xs font-medium bg-cream-100 text-charcoal-700 px-3 py-1.5 rounded-full border border-cream-200">
-                <span class="w-2 h-2 rounded-full bg-olive-500"></span>
-                <span>گرم · میلی‌لیتر · سلسیوس · سانتی‌متر</span>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-        
-        <!-- Intro & Presets Section -->
-        <section class="mb-8">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
-                <div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-charcoal-900">سبک پیتزا را انتخاب کنید</h2>
-                    <p class="text-sm text-charcoal-700/80 mt-1">درصدهای نانوایی به صورت خودکار تنظیم می‌شوند و در هر لحظه قابل ویرایش هستند.</p>
-                </div>
-            </div>
-            
-            <!-- Presets Grid -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" id="presetsContainer">
-                <button type="button" data-preset="neapolitan" class="preset-btn active text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
-                    <div class="font-bold text-sm">ناپلی (Neapolitan)</div>
-                    <div class="text-[11px] opacity-75 mt-1">آب ۶۵٪ · نمک ۳٪ · کلاسیک</div>
-                </button>
-                <button type="button" data-preset="newyork" class="preset-btn text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
-                    <div class="font-bold text-sm">نیویورکی (New York)</div>
-                    <div class="text-[11px] opacity-75 mt-1">آب ۶۲٪ · شکر ۲٪ · روغن ۲.۵٪</div>
-                </button>
-                <button type="button" data-preset="detroit" class="preset-btn text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
-                    <div class="font-bold text-sm">دیترویت / تابه</div>
-                    <div class="text-[11px] opacity-75 mt-1">آب ۷۰٪ · شکر ۱٪ · روغن ۳٪</div>
-                </button>
-                <button type="button" data-preset="european" class="preset-btn text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
-                    <div class="font-bold text-sm">خانگی اروپایی</div>
-                    <div class="text-[11px] opacity-75 mt-1">آب ۶۰٪ · شکر ۱٪ · روغن ۲٪</div>
-                </button>
-                <button type="button" data-preset="custom" class="preset-btn col-span-2 sm:col-span-1 text-right p-3.5 rounded-2xl border border-cream-200 bg-white transition-all hover:border-charcoal-700/40 cursor-pointer">
-                    <div class="font-bold text-sm">سفارشی (Custom)</div>
-                    <div class="text-[11px] opacity-75 mt-1">تنظیم دلخواه تمام مقادیر</div>
-                </button>
-            </div>
-        </section>
-
-        <!-- Two-Column Workspace -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            
-            <!-- RIGHT COLUMN (Inputs in RTL): 7 cols -->
-            <div class="lg:col-span-7 space-y-6">
-                
-                <!-- Card 1: Basic Inputs (Quantity & Size) -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
-                    <div class="flex items-center gap-2.5 mb-5">
-                        <span class="w-7 h-7 rounded-lg bg-cream-100 text-charcoal-800 flex items-center justify-center text-sm font-bold">۱</span>
-                        <h3 class="text-base font-bold text-charcoal-900">تعداد و اندازه چانه‌ها</h3>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <!-- Dough Ball Count Stepper -->
-                        <div>
-                            <label class="block text-sm font-medium text-charcoal-800 mb-2">تعداد چانه / پیتزا</label>
-                            <div class="flex items-center bg-cream-50 border border-cream-200 rounded-2xl p-1.5 w-full">
-                                <button type="button" id="decBalls" class="w-11 h-11 rounded-xl bg-white border border-cream-200 text-charcoal-900 hover:bg-cream-100 active:scale-95 transition flex items-center justify-center text-xl font-bold shadow-sm">−</button>
-                                <input type="number" id="ballCount" value="4" min="1" max="100" class="flex-1 text-center bg-transparent text-xl font-bold text-charcoal-900 focus:outline-none">
-                                <button type="button" id="incBalls" class="w-11 h-11 rounded-xl bg-white border border-cream-200 text-charcoal-900 hover:bg-cream-100 active:scale-95 transition flex items-center justify-center text-xl font-bold shadow-sm">+</button>
-                            </div>
-                        </div>
-
-                        <!-- Size Mode Toggle & Input -->
-                        <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="text-sm font-medium text-charcoal-800">مبنای اندازه</label>
-                                <div class="inline-flex bg-cream-100 p-1 rounded-xl border border-cream-200 text-xs font-medium">
-                                    <button type="button" id="modeWeightBtn" class="mode-tab active px-2.5 py-1 rounded-lg transition">وزن (گرم)</button>
-                                    <button type="button" id="modeDiameterBtn" class="mode-tab px-2.5 py-1 rounded-lg text-charcoal-700 transition">قطر (cm)</button>
-                                </div>
-                            </div>
-
-                            <!-- Weight Input Mode -->
-                            <div id="weightInputContainer" class="flex items-center bg-cream-50 border border-cream-200 rounded-2xl px-4 h-[58px]">
-                                <input type="number" id="ballWeight" value="250" min="100" max="1500" step="5" class="flex-1 bg-transparent text-xl font-bold text-charcoal-900 focus:outline-none">
-                                <span class="text-sm font-medium text-charcoal-700/70 mr-2">گرم / چانه</span>
-                            </div>
-
-                            <!-- Diameter Selection Mode -->
-                            <div id="diameterInputContainer" class="hidden">
-                                <div class="grid grid-cols-4 gap-1.5" id="diameterButtons">
-                                    <button type="button" data-cm="26" data-grams="200" class="diam-btn py-3 rounded-xl border border-cream-200 bg-cream-50 text-xs font-bold hover:border-tomato-500 transition">26 cm<br><span class="text-[10px] font-normal text-charcoal-700/70">200g</span></button>
-                                    <button type="button" data-cm="30" data-grams="250" class="diam-btn active-diam py-3 rounded-xl border-2 border-tomato-500 bg-tomato-50 text-tomato-700 text-xs font-bold transition">30 cm<br><span class="text-[10px] font-normal opacity-80">250g</span></button>
-                                    <button type="button" data-cm="32" data-grams="285" class="diam-btn py-3 rounded-xl border border-cream-200 bg-cream-50 text-xs font-bold hover:border-tomato-500 transition">32 cm<br><span class="text-[10px] font-normal text-charcoal-700/70">285g</span></button>
-                                    <button type="button" data-cm="36" data-grams="350" class="diam-btn py-3 rounded-xl border border-cream-200 bg-cream-50 text-xs font-bold hover:border-tomato-500 transition">36 cm<br><span class="text-[10px] font-normal text-charcoal-700/70">350g</span></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 2: Baker's Percentages -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-5">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-cream-100 text-charcoal-800 flex items-center justify-center text-sm font-bold">۲</span>
-                            <h3 class="text-base font-bold text-charcoal-900">درصدهای نانوایی (نسبت به آرد)</h3>
-                        </div>
-                        <span class="text-[11px] bg-cream-100 px-2.5 py-1 rounded-full text-charcoal-700">آرد = ۱۰۰٪</span>
-                    </div>
-
-                    <div class="space-y-6">
-                        <!-- Hydration -->
-                        <div>
-                            <div class="flex justify-between items-center mb-2">
-                                <label for="hydrationSlider" class="text-sm font-semibold text-charcoal-800">درصد آب (هیدراتاسیون)</label>
-                                <div class="flex items-center gap-1 bg-cream-50 border border-cream-200 rounded-lg px-2.5 py-1">
-                                    <input type="number" id="hydrationInput" value="65" min="50" max="90" step="0.5" class="w-12 text-center bg-transparent text-sm font-bold text-tomato-600 focus:outline-none">
-                                    <span class="text-xs text-charcoal-700/70">٪</span>
-                                </div>
-                            </div>
-                            <input type="range" id="hydrationSlider" min="50" max="90" step="0.5" value="65">
-                            <div class="flex justify-between text-[11px] text-charcoal-700/60 mt-1">
-                                <span>۵۰٪ (سفت)</span>
-                                <span>۶۵٪ (متعادل)</span>
-                                <span>۹۰٪ (بسیار مرطوب)</span>
-                            </div>
-                        </div>
-
-                        <!-- Salt -->
-                        <div>
-                            <div class="flex justify-between items-center mb-2">
-                                <label for="saltSlider" class="text-sm font-semibold text-charcoal-800">درصد نمک</label>
-                                <div class="flex items-center gap-1 bg-cream-50 border border-cream-200 rounded-lg px-2.5 py-1">
-                                    <input type="number" id="saltInput" value="3" min="0" max="5" step="0.1" class="w-12 text-center bg-transparent text-sm font-bold text-tomato-600 focus:outline-none">
-                                    <span class="text-xs text-charcoal-700/70">٪</span>
-                                </div>
-                            </div>
-                            <input type="range" id="saltSlider" min="0" max="5" step="0.1" value="3">
-                        </div>
-
-                        <!-- Sugar & Oil Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-cream-100">
-                            <!-- Sugar -->
-                            <div>
-                                <div class="flex justify-between items-center mb-2">
-                                    <label for="sugarSlider" class="text-sm font-semibold text-charcoal-800">درصد شکر</label>
-                                    <div class="flex items-center gap-1 bg-cream-50 border border-cream-200 rounded-lg px-2 py-0.5">
-                                        <input type="number" id="sugarInput" value="0" min="0" max="10" step="0.1" class="w-10 text-center bg-transparent text-sm font-bold text-tomato-600 focus:outline-none">
-                                        <span class="text-xs text-charcoal-700/70">٪</span>
-                                    </div>
-                                </div>
-                                <input type="range" id="sugarSlider" min="0" max="10" step="0.1" value="0">
-                            </div>
-
-                            <!-- Olive Oil -->
-                            <div>
-                                <div class="flex justify-between items-center mb-2">
-                                    <label for="oilSlider" class="text-sm font-semibold text-charcoal-800">درصد روغن زیتون</label>
-                                    <div class="flex items-center gap-1 bg-cream-50 border border-cream-200 rounded-lg px-2 py-0.5">
-                                        <input type="number" id="oilInput" value="0" min="0" max="10" step="0.1" class="w-10 text-center bg-transparent text-sm font-bold text-tomato-600 focus:outline-none">
-                                        <span class="text-xs text-charcoal-700/70">٪</span>
-                                    </div>
-                                </div>
-                                <input type="range" id="oilSlider" min="0" max="10" step="0.1" value="0">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 3: Fermentation & Yeast -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
-                    <div class="flex items-center gap-2.5 mb-5">
-                        <span class="w-7 h-7 rounded-lg bg-cream-100 text-charcoal-800 flex items-center justify-center text-sm font-bold">۳</span>
-                        <h3 class="text-base font-bold text-charcoal-900">تنظیمات تخمیر و مخمر</h3>
-                    </div>
-
-                    <div class="space-y-6">
-                        <!-- Yeast Type -->
-                        <div>
-                            <label class="block text-sm font-semibold text-charcoal-800 mb-2">نوع مخمر</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="yeastTypeContainer">
-                                <button type="button" data-yeast="idy" class="yeast-btn active-yeast py-2.5 px-3 rounded-xl border-2 border-tomato-500 bg-tomato-50 text-tomato-700 text-xs font-bold transition text-center">
-                                    مخمر خشک فوری (IDY)
-                                </button>
-                                <button type="button" data-yeast="ady" class="yeast-btn py-2.5 px-3 rounded-xl border border-cream-200 bg-cream-50 text-charcoal-800 text-xs font-bold hover:border-charcoal-700/40 transition text-center">
-                                    مخمر خشک فعال (ADY)
-                                </button>
-                                <button type="button" data-yeast="fresh" class="yeast-btn py-2.5 px-3 rounded-xl border border-cream-200 bg-cream-50 text-charcoal-800 text-xs font-bold hover:border-charcoal-700/40 transition text-center">
-                                    مخمر تازه (Fresh)
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Temperature & Time Sliders -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                            <!-- Temp -->
-                            <div>
-                                <div class="flex justify-between items-center mb-2">
-                                    <label for="tempSlider" class="text-sm font-semibold text-charcoal-800">دمای تخمیر</label>
-                                    <span class="text-sm font-bold text-tomato-600 bg-tomato-50 px-2.5 py-0.5 rounded-lg" dir="ltr"><span id="tempVal">20</span> °C</span>
-                                </div>
-                                <input type="range" id="tempSlider" min="4" max="30" step="1" value="20">
-                                <div class="flex justify-between text-[11px] text-charcoal-700/60 mt-1">
-                                    <span>۴°C (یخچال)</span>
-                                    <span>۲۰°C (محیط)</span>
-                                    <span>۳۰°C (گرم)</span>
-                                </div>
-                            </div>
-
-                            <!-- Time -->
-                            <div>
-                                <div class="flex justify-between items-center mb-2">
-                                    <label for="timeSlider" class="text-sm font-semibold text-charcoal-800">زمان تخمیر</label>
-                                    <span class="text-sm font-bold text-tomato-600 bg-tomato-50 px-2.5 py-0.5 rounded-lg"><span id="timeVal">24</span> ساعت</span>
-                                </div>
-                                <input type="range" id="timeSlider" min="2" max="72" step="1" value="24">
-                                <div class="flex justify-between text-[11px] text-charcoal-700/60 mt-1">
-                                    <span>۲ ساعت (سریع)</span>
-                                    <span>۲۴ ساعت</span>
-                                    <span>۷۲ ساعت</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- LEFT COLUMN (Live Results Panel in RTL): 5 cols -->
-            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-                
-                <!-- Main Results Card -->
-                <div class="bg-charcoal-900 text-cream-50 rounded-3xl p-6 shadow-xl border border-charcoal-800">
-                    <div class="flex items-center justify-between pb-5 border-b border-white/10">
-                        <div>
-                            <div class="text-xs text-cream-200/70 mb-1">وزن کل خمیر</div>
-                            <div class="text-3xl font-extrabold tracking-tight"><span id="resTotalWeight">1000</span> <span class="text-base font-normal text-cream-200/80">گرم</span></div>
-                        </div>
-                        <div class="text-left bg-white/10 px-4 py-2.5 rounded-2xl">
-                            <div class="text-[11px] text-cream-200/70">وزن هر چانه</div>
-                            <div class="text-lg font-bold text-white"><span id="resPerBall">250</span> <span class="text-xs font-normal">گرم</span></div>
-                        </div>
-                    </div>
-
-                    <!-- Display Mode Toggle (Both / Weight / Spoons) -->
-                    <div class="mt-4 bg-white/5 p-1 rounded-2xl border border-white/10 grid grid-cols-3 gap-1 text-[11px] font-bold">
-                        <button type="button" data-view="both" class="view-mode-btn bg-cream-50 text-charcoal-900 py-2 rounded-xl transition shadow-sm cursor-pointer">هر دو (وزن + قاشق)</button>
-                        <button type="button" data-view="weight" class="view-mode-btn text-cream-200/80 hover:text-white py-2 rounded-xl transition cursor-pointer">فقط وزن</button>
-                        <button type="button" data-view="spoons" class="view-mode-btn text-cream-200/80 hover:text-white py-2 rounded-xl transition cursor-pointer">فقط قاشق</button>
-                    </div>
-
-                    <!-- Ingredients Breakdown -->
-                    <div class="py-5 space-y-3" id="ingredientsList">
-                        <!-- Flour -->
-                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full bg-cream-100 shrink-0"></span>
-                                <span class="font-semibold text-sm truncate">آرد پیتزا (نوع 00 یا نان)</span>
-                            </div>
-                            <div class="text-left shrink-0">
-                                <div class="weight-val">
-                                    <span class="font-bold text-lg text-white" id="resFlour">595</span>
-                                    <span class="text-xs text-cream-200/70 mr-1">گرم</span>
-                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono">100%</span>
-                                </div>
-                                <div class="spoon-val text-[11px] text-amber-200/90 mt-0.5 font-medium" id="spoonFlour">≈ ۵ پیمانه</div>
-                            </div>
-                        </div>
-
-                        <!-- Water -->
-                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
-                                <span class="font-semibold text-sm">آب</span>
-                            </div>
-                            <div class="text-left shrink-0">
-                                <div class="weight-val">
-                                    <span class="font-bold text-lg text-white" id="resWater">387</span>
-                                    <span class="text-xs text-cream-200/70 mr-1">میلی‌لیتر</span>
-                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctWater">65%</span>
-                                </div>
-                                <div class="spoon-val text-[11px] text-sky-200/90 mt-0.5 font-medium" id="spoonWater">≈ ۱½ پیمانه + ۲ ق.غ</div>
-                            </div>
-                        </div>
-
-                        <!-- Salt -->
-                        <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
-                                <span class="font-semibold text-sm">نمک</span>
-                            </div>
-                            <div class="text-left shrink-0">
-                                <div class="weight-val">
-                                    <span class="font-bold text-lg text-white" id="resSalt">17.8</span>
-                                    <span class="text-xs text-cream-200/70 mr-1">گرم</span>
-                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctSalt">3%</span>
-                                </div>
-                                <div class="spoon-val text-[11px] text-slate-200/90 mt-0.5 font-medium" id="spoonSalt">≈ ۳ قاشق چای‌خوری</div>
-                            </div>
-                        </div>
-
-                        <!-- Yeast -->
-                        <div class="flex items-center justify-between bg-tomato-500/20 border border-tomato-500/40 px-4 py-3 rounded-2xl gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full bg-tomato-500 shrink-0"></span>
-                                <div>
-                                    <span class="font-semibold text-sm block" id="resYeastLabel">مخمر خشک فوری (IDY)</span>
-                                </div>
-                            </div>
-                            <div class="text-left shrink-0">
-                                <div class="weight-val">
-                                    <span class="font-bold text-lg text-tomato-100" id="resYeast">0.5</span>
-                                    <span class="text-xs text-tomato-100/80 mr-1">گرم</span>
-                                    <span class="text-[11px] text-tomato-100/60 mr-2 font-mono" id="pctYeast">0.08%</span>
-                                </div>
-                                <div class="spoon-val text-[11px] text-tomato-100/90 mt-0.5 font-medium" id="spoonYeast">≈ ¼ قاشق چای‌خوری</div>
-                            </div>
-                        </div>
-
-                        <!-- Sugar (Conditional) -->
-                        <div id="sugarRow" class="hidden flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
-                                <span class="font-semibold text-sm">شکر</span>
-                            </div>
-                            <div class="text-left shrink-0">
-                                <div class="weight-val">
-                                    <span class="font-bold text-lg text-white" id="resSugar">0</span>
-                                    <span class="text-xs text-cream-200/70 mr-1">گرم</span>
-                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctSugar">0%</span>
-                                </div>
-                                <div class="spoon-val text-[11px] text-amber-200/90 mt-0.5 font-medium" id="spoonSugar">≈ ۰</div>
-                            </div>
-                        </div>
-
-                        <!-- Olive Oil (Conditional) -->
-                        <div id="oilRow" class="hidden flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full bg-olive-500 shrink-0"></span>
-                                <span class="font-semibold text-sm">روغن زیتون</span>
-                            </div>
-                            <div class="text-left shrink-0">
-                                <div class="weight-val">
-                                    <span class="font-bold text-lg text-white" id="resOil">0</span>
-                                    <span class="text-xs text-cream-200/70 mr-1">گرم</span>
-                                    <span class="text-[11px] text-cream-200/50 mr-2 font-mono" id="pctOil">0%</span>
-                                </div>
-                                <div class="spoon-val text-[11px] text-lime-200/90 mt-0.5 font-medium" id="spoonOil">≈ ۰</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Spoon Accuracy Note -->
-                    <div id="spoonNote" class="mb-4 text-[11px] leading-relaxed text-cream-200/75 bg-white/5 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-start gap-2">
-                        <span class="text-amber-300 text-sm leading-none mt-0.5">ⓘ</span>
-                        <span>مقادیر قاشق و پیمانه (استاندارد اروپا: ق.غ = ۱۵ml، ق.چ = ۵ml) <strong>تقریبی</strong> هستند؛ به‌ویژه برای آرد. برای بهترین و دقیق‌ترین نتیجه در پیتزا، استفاده از ترازوی آشپزخانه توصیه می‌شود.</span>
-                    </div>
-
-                    <!-- Copy Button -->
-                    <button type="button" id="copyBtn" class="w-full py-3.5 px-4 rounded-2xl bg-tomato-500 hover:bg-tomato-600 active:scale-[0.98] text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-tomato-500/25 cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
-                        <span>کپی کردن دستور</span>
-                    </button>
-                </div>
-
-                <!-- Dynamic Preparation Summary Card -->
-                <div class="bg-cream-100 rounded-3xl p-5 border border-cream-200">
-                    <div class="flex items-center gap-2 mb-3">
-                        <svg class="w-4 h-4 text-tomato-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                        <h4 class="text-sm font-bold text-charcoal-900">خلاصه روش آماده‌سازی پیشنهادی</h4>
-                    </div>
-                    <ol id="prepSteps" class="text-xs leading-relaxed text-charcoal-800 space-y-2 list-decimal list-inside marker:font-bold marker:text-tomato-600">
-                        <!-- Populated dynamically via JS -->
-                    </ol>
-                </div>
-
-            </div>
-        </div>
-    </main>
-
-    <!-- Custom Toast Notification (No alert() used) -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-charcoal-900 text-cream-50 px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none z-50 border border-white/10">
-        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span>دستور خمیر با موفقیت در کلیپ‌بورد کپی شد!</span>
-    </div>
-
-    <script>
-        // Pizza Style Presets
-        const PRESETS = {
-            neapolitan: { hydration: 65, salt: 3.0, sugar: 0.0, oil: 0.0, name: 'ناپلی (Neapolitan)' },
-            newyork:    { hydration: 62, salt: 2.5, sugar: 2.0, oil: 2.5, name: 'نیویورکی (New York)' },
-            detroit:    { hydration: 70, salt: 2.5, sugar: 1.0, oil: 3.0, name: 'دیترویت / تابه' },
-            european:   { hydration: 60, salt: 2.2, sugar: 1.0, oil: 2.0, name: 'خانگی اروپایی' },
-            custom:     null
-        };
-
-        const YEAST_LABELS = {
-            idy:   'مخمر خشک فوری (IDY)',
-            ady:   'مخمر خشک فعال (ADY)',
-            fresh: 'مخمر تازه (Fresh)'
-        };
-
-        // App State
-        let state = {
-            preset: 'neapolitan',
-            ballCount: 4,
-            ballWeight: 250,
-            hydration: 65,
-            salt: 3.0,
-            sugar: 0.0,
-            oil: 0.0,
-            yeastType: 'idy',
-            tempC: 20,
-            timeHours: 24,
-            sizeMode: 'weight', // 'weight' | 'diameter'
-            displayMode: 'both' // 'both' | 'weight' | 'spoons'
-        };
-
-        // DOM Elements
-        const el = {
-            ballCount: document.getElementById('ballCount'),
-            incBalls: document.getElementById('incBalls'),
-            decBalls: document.getElementById('decBalls'),
-            ballWeight: document.getElementById('ballWeight'),
-            modeWeightBtn: document.getElementById('modeWeightBtn'),
-            modeDiameterBtn: document.getElementById('modeDiameterBtn'),
-            weightInputContainer: document.getElementById('weightInputContainer'),
-            diameterInputContainer: document.getElementById('diameterInputContainer'),
-            hydrationSlider: document.getElementById('hydrationSlider'),
-            hydrationInput: document.getElementById('hydrationInput'),
-            saltSlider: document.getElementById('saltSlider'),
-            saltInput: document.getElementById('saltInput'),
-            sugarSlider: document.getElementById('sugarSlider'),
-            sugarInput: document.getElementById('sugarInput'),
-            oilSlider: document.getElementById('oilSlider'),
-            oilInput: document.getElementById('oilInput'),
-            tempSlider: document.getElementById('tempSlider'),
-            tempVal: document.getElementById('tempVal'),
-            timeSlider: document.getElementById('timeSlider'),
-            timeVal: document.getElementById('timeVal'),
-            // Results
-            resTotalWeight: document.getElementById('resTotalWeight'),
-            resPerBall: document.getElementById('resPerBall'),
-            resFlour: document.getElementById('resFlour'),
-            resWater: document.getElementById('resWater'),
-            resSalt: document.getElementById('resSalt'),
-            resYeast: document.getElementById('resYeast'),
-            resYeastLabel: document.getElementById('resYeastLabel'),
-            resSugar: document.getElementById('resSugar'),
-            resOil: document.getElementById('resOil'),
-            pctWater: document.getElementById('pctWater'),
-            pctSalt: document.getElementById('pctSalt'),
-            pctYeast: document.getElementById('pctYeast'),
-            pctSugar: document.getElementById('pctSugar'),
-            pctOil: document.getElementById('pctOil'),
-            sugarRow: document.getElementById('sugarRow'),
-            oilRow: document.getElementById('oilRow'),
-            spoonFlour: document.getElementById('spoonFlour'),
-            spoonWater: document.getElementById('spoonWater'),
-            spoonSalt: document.getElementById('spoonSalt'),
-            spoonYeast: document.getElementById('spoonYeast'),
-            spoonSugar: document.getElementById('spoonSugar'),
-            spoonOil: document.getElementById('spoonOil'),
-            spoonNote: document.getElementById('spoonNote'),
-            prepSteps: document.getElementById('prepSteps'),
-            copyBtn: document.getElementById('copyBtn'),
-            toast: document.getElementById('toast')
-        };
-
-        /**
-         * Converts numbers to clean fraction strings (e.g. 1.5 -> "1½", 0.25 -> "¼").
-         */
-        function formatFraction(val) {
-            if (val < 0.125) return '⅛';
-            const whole = Math.floor(val);
-            const rem = val - whole;
-            let frac = '';
-            if (rem >= 0.875) return String(whole + 1);
-            if (rem >= 0.625) frac = '¾';
-            else if (rem >= 0.375) frac = '½';
-            else if (rem >= 0.18) frac = '¼';
-            if (whole === 0) return frac || '¼';
-            return frac ? `${whole}${frac}` : String(whole);
-        }
-
-        /**
-         * Formats European household spoon/cup measurements based on approximate densities:
-         * 1 tbsp = 15 ml, 1 tsp = 5 ml, 1 cup = 240 ml
-         * Flour ~120g/cup (~8g/tbsp), Water 15ml/tbsp, Oil ~14g/tbsp, Salt ~6g/tsp, Sugar ~4.2g/tsp
-         * Yeast: IDY ~3.1g/tsp, ADY ~3.1g/tsp, Fresh ~4.5g/tsp
-         */
-        function getSpoonText(grams, kind) {
-            if (grams <= 0) return '';
-            if (kind === 'flour') {
-                const cups = grams / 120;
-                const wholeCups = Math.floor(cups);
-                const remGrams = grams - wholeCups * 120;
-                const tbsp = remGrams / 8;
-                if (cups >= 0.9) {
-                    const cupFrac = Math.round(tbsp);
-                    if (cupFrac === 0) return `≈ ${wholeCups} پیمانه`;
-                    if (cupFrac >= 13) return `≈ ${wholeCups + 1} پیمانه`;
-                    if (cupFrac >= 10 && cupFrac <= 12) return `≈ ${wholeCups}¾ پیمانه`;
-                    if (cupFrac >= 7 && cupFrac <= 9) return `≈ ${wholeCups}½ پیمانه`;
-                    if (cupFrac >= 3 && cupFrac <= 5) return `≈ ${wholeCups}¼ پیمانه`;
-                    return `≈ ${wholeCups} پیمانه + ${cupFrac} ق.غ`;
-                }
-                return `≈ ${Math.max(1, Math.round(grams / 8))} قاشق غذاخوری`;
-            }
-            if (kind === 'water') {
-                const cups = grams / 240;
-                if (cups >= 0.95) {
-                    const wholeCups = Math.floor(cups);
-                    const remMl = grams - wholeCups * 240;
-                    const tbsp = Math.round(remMl / 15);
-                    if (tbsp === 0) return `≈ ${wholeCups} پیمانه`;
-                    return `≈ ${wholeCups} پیمانه + ${tbsp} ق.غ`;
-                }
-                const tbsp = grams / 15;
-                if (tbsp >= 1) return `≈ ${formatFraction(tbsp)} قاشق غذاخوری`;
-                return `≈ ${formatFraction(grams / 5)} قاشق چای‌خوری`;
-            }
-            if (kind === 'oil') {
-                const tbsp = grams / 14;
-                if (tbsp >= 1) return `≈ ${formatFraction(tbsp)} قاشق غذاخوری`;
-                return `≈ ${formatFraction((grams / 14) * 3)} قاشق چای‌خوری`;
-            }
-            if (kind === 'salt') {
-                const tsp = grams / 6;
-                if (tsp >= 3) {
-                    const tbsp = Math.floor(tsp / 3);
-                    const remTsp = tsp - tbsp * 3;
-                    return remTsp >= 0.25 ? `≈ ${tbsp} ق.غ + ${formatFraction(remTsp)} ق.چ` : `≈ ${tbsp} قاشق غذاخوری`;
-                }
-                return `≈ ${formatFraction(tsp)} قاشق چای‌خوری`;
-            }
-            if (kind === 'sugar') {
-                const tsp = grams / 4.2;
-                if (tsp >= 3) {
-                    const tbsp = tsp / 3;
-                    return `≈ ${formatFraction(tbsp)} قاشق غذاخوری`;
-                }
-                return `≈ ${formatFraction(tsp)} قاشق چای‌خوری`;
-            }
-            if (kind === 'yeast') {
-                const density = state.yeastType === 'fresh' ? 4.5 : 3.1;
-                const tsp = grams / density;
-                if (tsp < 0.12) return '≈ یک پنس (سرقاشق چای‌خوری)';
-                if (tsp >= 3) return `≈ ${formatFraction(tsp / 3)} قاشق غذاخوری`;
-                return `≈ ${formatFraction(tsp)} قاشق چای‌خوری`;
-            }
-            return '';
-        }
-
-        function applyDisplayMode() {
-            const showWeight = state.displayMode === 'both' || state.displayMode === 'weight';
-            const showSpoons = state.displayMode === 'both' || state.displayMode === 'spoons';
-
-            document.querySelectorAll('.weight-val').forEach(node => {
-                node.classList.toggle('hidden', !showWeight);
-            });
-            document.querySelectorAll('.spoon-val').forEach(node => {
-                node.classList.toggle('hidden', !showSpoons);
-                node.classList.toggle('text-sm', state.displayMode === 'spoons');
-                node.classList.toggle('font-bold', state.displayMode === 'spoons');
-                node.classList.toggle('text-[11px]', state.displayMode !== 'spoons');
-            });
-            el.spoonNote.classList.toggle('hidden', !showSpoons);
-        }
-
-        /**
-         * Formats numbers cleanly (e.g., 12.0 -> 12, 12.34 -> 12.3)
-         */
-        function fmt(num, decimals = 1) {
-            return Number(num.toFixed(decimals)).toString();
-        }
-
-        /**
-         * Estimates yeast percentage based on fermentation time (hours),
-         * temperature (°C), and yeast type (idy, ady, fresh).
-         */
-        function estimateYeastPercent(hours, tempC, yeastType) {
-            // Base formula calibrated for Instant Dry Yeast (IDY)
-            // Higher temperature and longer time require exponentially less yeast
-            const tempFactor = Math.pow(0.89, tempC - 20);
-            const timeFactor = 24 / Math.max(1, hours);
-            let idyPct = 0.085 * tempFactor * Math.pow(timeFactor, 1.15);
-
-            // Clamp within practical baker's range for IDY (0.02% to 2.5%)
-            idyPct = Math.min(2.5, Math.max(0.02, idyPct));
-
-            if (yeastType === 'ady') return idyPct * 1.25;
-            if (yeastType === 'fresh') return idyPct * 3.0;
-            return idyPct;
-        }
-
-        /**
-         * Recalculates all ingredients and updates UI in real time.
-         */
-        function calculate() {
-            const totalWeight = state.ballCount * state.ballWeight;
-            const yeastPct = estimateYeastPercent(state.timeHours, state.tempC, state.yeastType);
-            const totalPct = 100 + state.hydration + state.salt + state.sugar + state.oil + yeastPct;
-
-            const flour = (totalWeight / totalPct) * 100;
-            const water = flour * (state.hydration / 100);
-            const salt = flour * (state.salt / 100);
-            const sugar = flour * (state.sugar / 100);
-            const oil = flour * (state.oil / 100);
-            const yeast = flour * (yeastPct / 100);
-
-            // Update Totals
-            el.resTotalWeight.textContent = Math.round(totalWeight);
-            el.resPerBall.textContent = Math.round(state.ballWeight);
-
-            // Update Ingredients
-            el.resFlour.textContent = Math.round(flour);
-            el.resWater.textContent = Math.round(water);
-            el.pctWater.textContent = `${fmt(state.hydration)}%`;
-
-            el.resSalt.textContent = fmt(salt, 1);
-            el.pctSalt.textContent = `${fmt(state.salt)}%`;
-
-            el.resYeastLabel.textContent = YEAST_LABELS[state.yeastType];
-            el.resYeast.textContent = yeast < 1 ? fmt(yeast, 2) : fmt(yeast, 1);
-            el.pctYeast.textContent = `${fmt(yeastPct, 2)}%`;
-
-            // Conditional Sugar Row
-            if (state.sugar > 0) {
-                el.sugarRow.classList.remove('hidden');
-                el.resSugar.textContent = fmt(sugar, 1);
-                el.pctSugar.textContent = `${fmt(state.sugar)}%`;
-            } else {
-                el.sugarRow.classList.add('hidden');
-            }
-
-            // Conditional Oil Row
-            if (state.oil > 0) {
-                el.oilRow.classList.remove('hidden');
-                el.resOil.textContent = fmt(oil, 1);
-                el.pctOil.textContent = `${fmt(state.oil)}%`;
-            } else {
-                el.oilRow.classList.add('hidden');
-            }
-
-            // Update Spoon Measurements
-            el.spoonFlour.textContent = getSpoonText(flour, 'flour');
-            el.spoonWater.textContent = getSpoonText(water, 'water');
-            el.spoonSalt.textContent = getSpoonText(salt, 'salt');
-            el.spoonYeast.textContent = getSpoonText(yeast, 'yeast');
-            if (state.sugar > 0) el.spoonSugar.textContent = getSpoonText(sugar, 'sugar');
-            if (state.oil > 0) el.spoonOil.textContent = getSpoonText(oil, 'oil');
-
-            applyDisplayMode();
-
-            // Update Preparation Summary based on fermentation temperature
-            updatePrepSteps(flour, water, state.tempC, state.timeHours);
-        }
-
-        /**
-         * Updates the brief step-by-step preparation summary in Persian.
-         */
-        function updatePrepSteps(flour, water, tempC, timeHours) {
-            const isCold = tempC <= 10;
-            const steps = [];
-
-            if (state.yeastType === 'ady') {
-                steps.push('مخمر خشک فعال را در بخشی از آب ولرم حل کنید و ۵ تا ۱۰ دقیقه صبر کنید تا فعال و کف‌دار شود.');
-            } else if (state.yeastType === 'fresh') {
-                steps.push('مخمر تازه را در آب خنک یا ولرم کاملاً حل کنید تا یکدست شود.');
-            } else {
-                steps.push('آب را در ظرف بریزید و نمک را کاملاً در آن حل کنید؛ سپس مخمر فوری و آرد را اضافه کنید.');
-            }
-
-            if (state.oil > 0) {
-                steps.push('پس از ترکیب اولیه آرد و آب، شکر و روغن زیتون را اضافه کرده و خمیر را ۸ تا ۱۰ دقیقه ورز دهید تا کاملاً نرم و کشسان شود.');
-            } else {
-                steps.push('خمیر را ۸ تا ۱۰ دقیقه ورز دهید تا سطحی صاف و یکدست پیدا کند و تست پنجره را پاس کند.');
-            }
-
-            if (isCold) {
-                steps.push(`خمیر را در ظرف دربسته به مدت ${timeHours} ساعت در یخچال (دمای حدود ${tempC}°C) استراحت دهید تا طعم و بافت آن به اوج برسد.`);
-                steps.push('حدود ۲ تا ۳ ساعت پیش از پخت، خمیر را به چانه‌های هم‌وزن تقسیم کرده و در دمای محیط بگذارید تا هم‌دما و آماده باز کردن شود.');
-            } else {
-                steps.push(`خمیر را به چانه‌های ${Math.round(state.ballWeight)} گرمی تقسیم کرده، روی آن را بپوشانید و به مدت ${timeHours} ساعت در دمای محیط (${tempC}°C) استراحت دهید.`);
-                steps.push('پس از دو برابر شدن حجم و ایجاد حباب‌های ظریف، خمیر آماده باز کردن و پخت در داغ‌ترین دمای فر یا تنور است.');
-            }
-
-            el.prepSteps.innerHTML = steps.map(s => `<li>${s}</li>`).join('');
-        }
-
-        /**
-         * Syncs sliders and numeric inputs cleanly.
-         */
-        function bindRangeAndInput(slider, input, stateKey) {
-            const sync = (val) => {
-                const parsed = parseFloat(val);
-                if (!isNaN(parsed)) {
-                    state[stateKey] = parsed;
-                    slider.value = parsed;
-                    input.value = parsed;
-                    setActivePreset('custom');
-                    calculate();
-                }
-            };
-            slider.addEventListener('input', (e) => sync(e.target.value));
-            input.addEventListener('input', (e) => sync(e.target.value));
-        }
-
-        function setActivePreset(presetKey) {
-            state.preset = presetKey;
-            document.querySelectorAll('.preset-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.preset === presetKey);
-            });
-        }
-
-        // Preset Buttons Event Listeners
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const key = btn.dataset.preset;
-                setActivePreset(key);
-                if (PRESETS[key]) {
-                    const p = PRESETS[key];
-                    state.hydration = p.hydration;
-                    state.salt = p.salt;
-                    state.sugar = p.sugar;
-                    state.oil = p.oil;
-
-                    el.hydrationSlider.value = el.hydrationInput.value = p.hydration;
-                    el.saltSlider.value = el.saltInput.value = p.salt;
-                    el.sugarSlider.value = el.sugarInput.value = p.sugar;
-                    el.oilSlider.value = el.oilInput.value = p.oil;
-                    calculate();
-                }
-            });
-        });
-
-        // Ball Count Stepper
-        el.incBalls.addEventListener('click', () => {
-            state.ballCount = Math.min(100, state.ballCount + 1);
-            el.ballCount.value = state.ballCount;
-            calculate();
-        });
-        el.decBalls.addEventListener('click', () => {
-            state.ballCount = Math.max(1, state.ballCount - 1);
-            el.ballCount.value = state.ballCount;
-            calculate();
-        });
-        el.ballCount.addEventListener('input', (e) => {
-            const v = parseInt(e.target.value, 10);
-            if (!isNaN(v) && v >= 1) {
-                state.ballCount = Math.min(100, v);
-                calculate();
-            }
-        });
-
-        // Size Mode Toggle
-        el.modeWeightBtn.addEventListener('click', () => {
-            state.sizeMode = 'weight';
-            el.modeWeightBtn.classList.add('active');
-            el.modeDiameterBtn.classList.remove('active');
-            el.weightInputContainer.classList.remove('hidden');
-            el.diameterInputContainer.classList.add('hidden');
-        });
-        el.modeDiameterBtn.addEventListener('click', () => {
-            state.sizeMode = 'diameter';
-            el.modeDiameterBtn.classList.add('active');
-            el.modeWeightBtn.classList.remove('active');
-            el.diameterInputContainer.classList.remove('hidden');
-            el.weightInputContainer.classList.add('hidden');
-        });
-
-        el.ballWeight.addEventListener('input', (e) => {
-            const v = parseFloat(e.target.value);
-            if (!isNaN(v) && v >= 50) {
-                state.ballWeight = v;
-                calculate();
-            }
-        });
-
-        // Diameter Buttons
-        document.querySelectorAll('.diam-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.diam-btn').forEach(b => {
-                    b.classList.remove('border-2', 'border-tomato-500', 'bg-tomato-50', 'text-tomato-700');
-                    b.classList.add('border', 'border-cream-200', 'bg-cream-50');
-                });
-                btn.classList.remove('border', 'border-cream-200', 'bg-cream-50');
-                btn.classList.add('border-2', 'border-tomato-500', 'bg-tomato-50', 'text-tomato-700');
-
-                const grams = parseInt(btn.dataset.grams, 10);
-                state.ballWeight = grams;
-                el.ballWeight.value = grams;
-                calculate();
-            });
-        });
-
-        // Bind Baker's Percentages
-        bindRangeAndInput(el.hydrationSlider, el.hydrationInput, 'hydration');
-        bindRangeAndInput(el.saltSlider, el.saltInput, 'salt');
-        bindRangeAndInput(el.sugarSlider, el.sugarInput, 'sugar');
-        bindRangeAndInput(el.oilSlider, el.oilInput, 'oil');
-
-        // Yeast Type Buttons
-        document.querySelectorAll('.yeast-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.yeast-btn').forEach(b => {
-                    b.classList.remove('border-2', 'border-tomato-500', 'bg-tomato-50', 'text-tomato-700');
-                    b.classList.add('border', 'border-cream-200', 'bg-cream-50', 'text-charcoal-800');
-                });
-                btn.classList.remove('border', 'border-cream-200', 'bg-cream-50', 'text-charcoal-800');
-                btn.classList.add('border-2', 'border-tomato-500', 'bg-tomato-50', 'text-tomato-700');
-                state.yeastType = btn.dataset.yeast;
-                calculate();
-            });
-        });
-
-        // Temperature & Time Sliders
-        el.tempSlider.addEventListener('input', (e) => {
-            state.tempC = parseInt(e.target.value, 10);
-            el.tempVal.textContent = state.tempC;
-            calculate();
-        });
-        el.timeSlider.addEventListener('input', (e) => {
-            state.timeHours = parseInt(e.target.value, 10);
-            el.timeVal.textContent = state.timeHours;
-            calculate();
-        });
-
-        // Display Mode Toggle (Both / Weight / Spoons)
-        document.querySelectorAll('.view-mode-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.displayMode = btn.dataset.view;
-                document.querySelectorAll('.view-mode-btn').forEach(b => {
-                    b.classList.remove('bg-cream-50', 'text-charcoal-900', 'shadow-sm');
-                    b.classList.add('text-cream-200/80');
-                });
-                btn.classList.add('bg-cream-50', 'text-charcoal-900', 'shadow-sm');
-                btn.classList.remove('text-cream-200/80');
-                applyDisplayMode();
-            });
-        });
-
-        // Copy Recipe to Clipboard (using document.execCommand for iframe compatibility)
-        el.copyBtn.addEventListener('click', () => {
-            const presetName = PRESETS[state.preset] ? PRESETS[state.preset].name : 'سفارشی';
-            const mode = state.displayMode;
-            const line = (label, weightStr, spoonStr) => {
-                if (mode === 'weight') return `${label}: ${weightStr}\n`;
-                if (mode === 'spoons') return `${label}: ${spoonStr}\n`;
-                return `${label}: ${weightStr} (${spoonStr})\n`;
-            };
-
-            let text = `دستور خمیر پیتزا (${presetName})\n`;
-            text += `تعداد: ${state.ballCount} چانه × ${state.ballWeight} گرم (وزن کل: ${el.resTotalWeight.textContent} گرم)\n`;
-            text += `تخمیر: ${state.timeHours} ساعت در دمای ${state.tempC}°C\n`;
-            text += `--------------------------\n`;
-            text += line('آرد', `${el.resFlour.textContent} گرم (100%)`, el.spoonFlour.textContent);
-            text += line('آب', `${el.resWater.textContent} میلی‌لیتر (${el.pctWater.textContent})`, el.spoonWater.textContent);
-            text += line('نمک', `${el.resSalt.textContent} گرم (${el.pctSalt.textContent})`, el.spoonSalt.textContent);
-            text += line(YEAST_LABELS[state.yeastType], `${el.resYeast.textContent} گرم (${el.pctYeast.textContent})`, el.spoonYeast.textContent);
-            if (state.sugar > 0) text += line('شکر', `${el.resSugar.textContent} گرم (${el.pctSugar.textContent})`, el.spoonSugar.textContent);
-            if (state.oil > 0) text += line('روغن زیتون', `${el.resOil.textContent} گرم (${el.pctOil.textContent})`, el.spoonOil.textContent);
-            if (mode !== 'weight') {
-                text += `\n* مقادیر قاشق و پیمانه تقریبی هستند؛ برای دقت بیشتر از ترازو استفاده کنید.`;
-            }
-
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast();
-            } catch (err) {
-                console.error('Copy failed', err);
-            }
-            document.body.removeChild(textarea);
-        });
-
-        function showToast() {
-            el.toast.classList.remove('opacity-0');
-            el.toast.classList.add('toast-show');
-            setTimeout(() => {
-                el.toast.classList.remove('toast-show');
-                el.toast.classList.add('opacity-0');
-            }, 2600);
-        }
-
-        // Initial calculation
-        calculate();
-    </script>
+<body>
+<main>
+<h1>🍕 محاسبه‌گر خمیر پیتزا</h1>
+
+<section class="card"><h2>۱. سبک پیتزا</h2><div class="seg tiles" role="radiogroup"><label><input type="radio" name="style" value="neapolitan" checked><span>ناپلی<small>فر پیتزا</small></span></label><label><input type="radio" name="style" value="home"><span>ناپلی<small>فر خانگی</small></span></label><label><input type="radio" name="style" value="ny"><span>نیویورکی<small>نازک و تاشو</small></span></label><label><input type="radio" name="style" value="detroit"><span>دیترویت<small>قالبی</small></span></label><label><input type="radio" name="style" value="sicilian"><span>سیسیلی<small>ضخیم</small></span></label><label><input type="radio" name="style" value="roman"><span>رومی<small>ال‌تالیو</small></span></label></div></section>
+<section class="card"><h2>۲. تعداد و اندازه</h2><div class="f"><label for="count">تعداد</label><div class="step"><button type="button" data-step="count" data-d="-1" aria-label="کم کردن تعداد">−</button><input id="count" type="number" inputmode="decimal" step="any" min="1" value="4"><button type="button" data-step="count" data-d="1" aria-label="زیاد کردن تعداد">+</button></div></div><div class="seg" role="radiogroup"><label><input type="radio" name="mode" value="ball" checked><span>وزن چانه</span></label><label><input type="radio" name="mode" value="round"><span>قطر گرد</span></label><label><input type="radio" name="mode" value="pan"><span>قالب</span></label></div><div class="g"><div class="f" data-m="ball"><label for="ball">وزن چانه (گرم)</label><div class="step"><button type="button" data-step="ball" data-d="-10" aria-label="کم کردن وزن چانه (گرم)">−</button><input id="ball" type="number" inputmode="decimal" step="any" min="50"><button type="button" data-step="ball" data-d="10" aria-label="زیاد کردن وزن چانه (گرم)">+</button></div></div><div class="f" data-m="round"><label for="diam">قطر (cm)</label><div class="step"><button type="button" data-step="diam" data-d="-1" aria-label="کم کردن قطر (cm)">−</button><input id="diam" type="number" inputmode="decimal" step="any" min="10"><button type="button" data-step="diam" data-d="1" aria-label="زیاد کردن قطر (cm)">+</button></div></div><div class="f" data-m="pan"><label for="len">طول قالب (cm)</label><input id="len" type="number" inputmode="decimal" step="any" min="0"></div><div class="f" data-m="pan"><label for="wid">عرض قالب (cm)</label><input id="wid" type="number" inputmode="decimal" step="any" min="0"></div><div class="f" data-m="round pan"><label for="tf">ضریب ضخامت (g/cm²)</label><input id="tf" type="number" inputmode="decimal" step="any" min="0"></div></div></section>
+<section class="card"><h2>۳. زمان تخمیر</h2><div class="seg tiles two" role="radiogroup"><label><input type="radio" name="ferm" value="day" checked><span>امروز<small>۸ ساعت اتاق</small></span></label><label><input type="radio" name="ferm" value="night"><span>فردا<small>۴ اتاق + ۲۰ یخچال</small></span></label><label><input type="radio" name="ferm" value="long"><span>۳ روزه<small>۴ اتاق + ۷۲ یخچال</small></span></label><label><input type="radio" name="ferm" value="custom"><span>دلخواه<small>خودم</small></span></label></div><div class="g" id="custom"><div class="f"><label for="room">ساعت در اتاق</label><div class="step"><button type="button" data-step="room" data-d="-1" aria-label="کم کردن ساعت در اتاق">−</button><input id="room" type="number" inputmode="decimal" step="any" min="0" value="8"><button type="button" data-step="room" data-d="1" aria-label="زیاد کردن ساعت در اتاق">+</button></div></div><div class="f"><label for="fridge">ساعت در یخچال</label><div class="step"><button type="button" data-step="fridge" data-d="-6" aria-label="کم کردن ساعت در یخچال">−</button><input id="fridge" type="number" inputmode="decimal" step="any" min="0" value="0"><button type="button" data-step="fridge" data-d="6" aria-label="زیاد کردن ساعت در یخچال">+</button></div></div></div><h2>نوع مخمر</h2><div class="seg" role="radiogroup"><label><input type="radio" name="yeast" value="1" checked><span>فوری</span></label><label><input type="radio" name="yeast" value="1.25"><span>خشک فعال</span></label><label><input type="radio" name="yeast" value="2.5"><span>تازه</span></label></div></section>
+<details class="card"><summary>تنظیمات پیشرفته (درصدها)</summary><div class="sl"><label for="h">آب</label><output id="hOut"></output><input id="h" type="range" min="50" max="90" step="0.5"></div><div class="sl"><label for="s">نمک</label><output id="sOut"></output><input id="s" type="range" min="0" max="4" step="0.1"></div><div class="sl"><label for="o">روغن</label><output id="oOut"></output><input id="o" type="range" min="0" max="8" step="0.5"></div><div class="sl"><label for="z">شکر</label><output id="zOut"></output><input id="z" type="range" min="0" max="5" step="0.5"></div><div class="sl"><label for="waste">دورریز</label><output id="wasteOut"></output><input id="waste" type="range" value="0" min="0" max="10" step="1"></div><button type="button" id="reset" class="btn">بازگشت به پیش‌فرض این سبک</button></details>
+<section class="card" id="result"><h2>مقدار مواد</h2>
+<p id="err" hidden>عددهای واردشده را بررسی کنید: تعداد و اندازه و آب باید بیشتر از صفر باشند، مقدارها منفی نباشند و دست‌کم یک زمان تخمیر وارد شود.</p>
+<div id="out"><div class="seg" role="radiogroup" aria-label="واحد نمایش"><label><input type="radio" name="unit" value="both" checked><span>هر دو</span></label><label><input type="radio" name="unit" value="g"><span>گرم</span></label><label><input type="radio" name="unit" value="cup"><span>پیمانه و قاشق</span></label></div><table><tbody class="big" id="rows"></tbody><tfoot><tr><td>وزن کل خمیر</td><td id="total"></td></tr></tfoot></table>
+<p class="note" id="info"></p><button id="copy">کپی دستور</button></div>
+<p class="note">پیمانه = ۲۴۰ میلی‌لیتر (آرد ۱۲۵ گرم)، قاشق غذاخوری = ۱۵ و چای‌خوری = ۵ میلی‌لیتر. اندازهٔ حجمی تقریبی است؛ مخمر تازه فقط به گرم نشان داده می‌شود.</p>
+<p class="note">مقدار مخمر تخمینی است و فرمول منبع‌دار ندارد؛ با پخت آزمایشی تنظیمش کنید.</p>
+</section>
+<a class="bar" href="#result"><span id="bar"></span><b>دیدن دستور ↓</b></a>
+</main>
+<script>
+const ST={
+ neapolitan:{n:'ناپلی (رسمی)',h:60,s:2.8,o:0,z:0,ball:250,tf:.35,mode:'ball',diam:30,len:25,wid:35},
+ home:{n:'ناپلی (فر خانگی)',h:67,s:2.8,o:.5,z:0,ball:250,tf:.35,mode:'ball',diam:30,len:25,wid:35},
+ ny:{n:'نیویورکی',h:65,s:2,o:2,z:1,ball:300,tf:.42,mode:'ball',diam:30,len:25,wid:35},
+ detroit:{n:'دیترویت',h:72,s:2.2,o:1.5,z:1,ball:400,tf:.45,mode:'pan',diam:30,len:35,wid:25},
+ sicilian:{n:'سیسیلی',h:68,s:2,o:4,z:0,ball:700,tf:.45,mode:'pan',diam:30,len:46,wid:33},
+ roman:{n:'رومی ال‌تالیو',h:78,s:2.5,o:5,z:0,ball:700,tf:.45,mode:'pan',diam:30,len:46,wid:33}};
+const $=id=>document.getElementById(id);
+const radios=['style','mode','ferm','yeast','unit'],nums=['count','ball','diam','len','wid','tf','room','fridge','h','s','o','z','waste'];
+const get=n=>document.querySelector(`input[name="${n}"]:checked`).value;
+const set=(n,v)=>{const e=document.querySelector(`input[name="${n}"][value="${v}"]`);if(e)e.checked=true};
+const FERM={day:[8,0],night:[4,20],long:[4,72]};
+function preset(){const p=ST[get('style')];for(const k of['h','s','o','z','ball','tf','diam','len','wid'])$(k).value=p[k];set('mode',p.mode)}
+const fmt=(v,d)=>v.toFixed(d)+' g';
+let text='';
+// grams per teaspoon; cup = 48 tsp = 240 ml, tbsp = 3 tsp
+const TSP={flour:125/48,water:5,salt:6,oil:14/3,sugar:13/3,yeast:3.1};
+function frac(n){const w=Math.floor(n),f={0:'',1:'⅛',2:'¼',3:'⅜',4:'½',5:'⅝',6:'¾',7:'⅞'}[Math.round((n-w)*8)];return (w||'')+(w&&f?' و ':'')+f}
+function cups(g,key){
+ let t=g/TSP[key];
+ t=key==='flour'||key==='water'?(t>=12?Math.round(t):Math.round(t*4)/4):Math.round(t*8)/8;
+ if(t===0)return 'کمتر از ⅛ قاشق چای‌خوری';
+ const out=[];
+ if((key==='flour'||key==='water')&&t>=12){const q=Math.floor(t/12);out.push(frac(q/4)+' پیمانه');t-=q*12}
+ const sp=Math.floor(t/3);if(sp){out.push(sp+' ق غذاخوری');t-=sp*3}
+ if(t)out.push(frac(t)+' ق چای‌خوری');
+ return out.join(' + ');
+}
+function amount(g,d,key){
+ const u=get('unit'),gr=fmt(g,d);
+ const c=key==='yeast'&&get('yeast')==='2.5'?'':cups(g,key);
+ if(u==='g'||!c)return [gr,''];
+ return u==='cup'?[c,'']:[gr,c];
+}
+function calc(){
+ const mode=get('mode');
+ $('custom').hidden=get('ferm')!=='custom';
+ for(const k of['h','s','o','z','waste'])$(k+'Out').textContent=$(k).value+'٪';
+ document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.split(' ').includes(mode));
+ const v=id=>Number($(id).value);
+ const ball=mode==='ball'?v('ball'):mode==='round'?Math.PI*(v('diam')/2)**2*v('tf'):v('len')*v('wid')*v('tf');
+ const eq=v('room')+v('fridge')/5;
+ const ok=v('count')>0&&ball>0&&eq>0&&v('h')>0&&['s','o','z','waste','room','fridge'].every(i=>v(i)>=0);
+ $('err').hidden=ok;$('out').hidden=!ok;
+ if(!ok)$('bar').textContent='ورودی‌ها را بررسی کنید';
+ if(!ok)return;
+ const y=Math.min(1.5,Math.max(.03,1.5/eq))*Number(get('yeast'));
+ const total=v('count')*ball*(1+v('waste')/100);
+ const flour=total/(1+(v('h')+v('s')+v('o')+v('z')+y)/100);
+ const items=[['آرد',100,0,'flour'],['آب',v('h'),0,'water'],['نمک',v('s'),1,'salt'],['روغن',v('o'),1,'oil'],['شکر',v('z'),1,'sugar'],['مخمر '+({1:'فوری',1.25:'خشک فعال',2.5:'تازه'})[get('yeast')],y,2,'yeast']].filter(i=>i[1]>0);
+ $('rows').innerHTML=items.map(([n,p,d,k])=>{const[m,sub]=amount(flour*p/100,d,k);return `<tr><td>${n} <small>${+p.toFixed(3)}٪</small></td><td><bdi>${m}</bdi>${sub?`<small class="sub"><bdi>${sub}</bdi></small>`:''}</td></tr>`}).join('');
+ $('total').textContent=fmt(total,0);
+ $('info').textContent=`هر واحد حدود ${Math.round(total/v('count'))} گرم خمیر`;
+ $('bar').textContent=`آرد ${Math.round(flour)} گرم · آب ${Math.round(flour*v('h')/100)} گرم`;
+ text=`پیتزای ${ST[get('style')].n}، تعداد ${v('count')}\n`+items.map(([n,p,d,k])=>{const[m,sub]=amount(flour*p/100,d,k);return `${n}: ${m}${sub?` (${sub})`:''}`}).join('\n');
+}
+const snap=()=>Object.fromEntries([...radios.map(n=>[n,get(n)]),...nums.map(i=>[i,$(i).value])]);
+function save(){try{localStorage.setItem('pizza',JSON.stringify(snap()))}catch{}}
+function start(data){
+ preset();
+ let d=data&&data.style?data:null;
+ if(!d)try{d=JSON.parse(localStorage.getItem('pizza'))}catch{}
+ if(d){
+  for(const n of radios)set(n,d[n]);
+  for(const i of nums)if(d[i]!=null)$(i).value=d[i];
+  if(!d.ferm)set('ferm','custom');
+ }
+ calc();
+}
+document.querySelector('main').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.name==='style')preset();
+ if(t.name==='ferm'&&FERM[t.value])[$('room').value,$('fridge').value]=FERM[t.value];
+ calc();save();
+});
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>{
+ const e=$(b.dataset.step);e.value=Math.max(Number(e.min)||0,(Number(e.value)||0)+Number(b.dataset.d));calc();save()};
+$('reset').onclick=()=>{preset();$('waste').value=0;calc();save()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('copy').textContent='کپی شد ✓'}catch{$('copy').textContent='کپی ممکن نشد'}setTimeout(()=>$('copy').textContent='کپی دستور',1500)};
+window.claude?.hot?.snapshot(snap);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
 </body>
 </html>
